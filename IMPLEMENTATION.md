@@ -26,6 +26,7 @@ Must complete before writing implementation code that depends on external interf
 <!-- TDD order: test task FIRST, then implementation task. -->
 <!-- File paths must use the language/runtime declared in AGENTS.md Conventions. Decide that before filling in paths. -->
 <!-- Test file naming follows the test runner convention declared in AGENTS.md (e.g. *.test.ts for Vitest, test_*.py for pytest). -->
+<!-- Rung tag: each task line carries its scope-ladder rung (r<n>) per CYCLE.md Definition of Success 4; issues carry the same tag. -->
 
 - [ ] `tests/[module]/[test file]`
   - [test case description]

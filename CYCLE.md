@@ -23,7 +23,7 @@ Select exactly one step satisfying all four:
 - **Atomic** — completable in one session, one commit unit, verifiable
 - **Gated** — depends on no undiscovered interface (METHODOLOGY.md Phase Gate)
 - **Choosable** — requires no unsanctioned external dependency
-- **Maximal** — highest RAROC among choosable steps that advance scope position and meet their Activation condition
+- **Maximal** — highest RAROC among choosable steps that advance scope position, meet their Activation condition, and survive `cross` (selection function)
 
 **Decomposability** — atomicity constrains step granularity, never goal eligibility. A direction (a multi-step goal) that outranks the current step on RAROC must be decomposed into atomic steps and scored; it may not be dismissed as infeasible. Ranking ranks directions; Decide picks the next atomic step toward the top-ranked direction.
 
@@ -39,7 +39,7 @@ Default Activation for recoverable scalar-scored steps is forecast RAROC ≥ 1, 
 
 Every step that advances scope position is scored and its value made visible — including steps requiring unsanctioned external dependencies. Whenever the top-scoring feasible step is unchoosable solely for lack of sanction, it is surfaced to the Owner as a sanction decision — whether or not a lower-scoring choosable step executes. "Choosable" governs whether the cycle stalls, never whether a step is scored or surfaced.
 
-Output: the step, recorded as a GitHub issue or an `IMPLEMENTATION.md` task, together with its expected-RAROC forecast (V, P, C) — the value that success must demonstrate. Steps that open or extend a commitment carry the conditional commitment record (`HORIZONS.md`, Conditional commitments — six fields, Activation through Authority), stated before execution, so the withdrawal conditions exist from the moment capital is committed. A met activation threshold makes a step eligible; selection still runs (entitlement at threshold is an error signature).
+Output: the step, recorded as a GitHub issue or an `IMPLEMENTATION.md` task, together with its expected-RAROC forecast (V, P, C) — the value that success must demonstrate — and, when the step's forecast decelerates any non-target rung, the per-rung deceleration forecast (each affected rung: regressions and forced-new statements; the input `cross` reads). Steps that open or extend a commitment carry the conditional commitment record (`HORIZONS.md`, Conditional commitments — six fields, Activation through Authority), stated before execution, so the withdrawal conditions exist from the moment capital is committed. A met activation threshold makes a step eligible; selection still runs (entitlement at threshold is an error signature).
 Never queue a second step; the next is chosen only after the current one completes.
 
 ### 3. Execute
@@ -55,7 +55,7 @@ Post-Phase Audit procedure (METHODOLOGY.md), generalized, executed per the role 
 3. Cross-cutting: placeholders, `.gitignore`, record sync (issues ↔ `IMPLEMENTATION.md`), session-protocol compliance
 4. Declared claims versus evidence: constitutional statements about the world (assumptions, measured numbers, verification dates) checked against `docs/` and issue evidence; stale or falsified claims corrected or marked open
 5. Engineering invariants: new and changed code scanned against `ARCHITECTURE.md` Engineering Invariants and Banned Patterns; violations closed or declared as deviations
-6. Horizon integrity: error-signature scan per `HORIZONS.md` — override (continuation without a successor forecast), unbounded terminal position, level-versus-margin comparisons in the record, stale decomposition, under-refinement against the split signals, entitlement at threshold, unregistered threshold crossing
+6. Horizon integrity: error-signature scan per `HORIZONS.md` — override (continuation without a successor forecast), unbounded terminal position, level-versus-margin comparisons in the record, stale decomposition, under-refinement against the split signals, entitlement at threshold, unregistered threshold crossing. Cross-rung integrity: for every non-target rung, no deceleration (Definition of Success 4 metric — regression or forced-new statements), or a declared slingshot recovered inside its bound (`HORIZONS.md`, Slingshot record); local acceleration with unrecovered deceleration elsewhere is a gap
 
 Output: classified gap list. Zero gaps is the only passing state.
 
@@ -79,7 +79,7 @@ An atomic task succeeds iff all five hold. Success is a decidable conjunction, n
 1. **Pre-declared verification** — before execution, the task states one concrete, observable verification statement. Success is that statement being true. A task without a verification statement is not started.
 2. **Proof, not claim** — proof is a working solution in production, actively demonstrating the expected RAROC. Tests, CI, and remote confirmations are correctness checks, not proof of value. Self-report is not evidence. Until a production surface exists, verification statements grant provisional success only — convertible to proof when the solution demonstrates its forecast value live.
 3. **No constitutional regression** — `ARCHITECTURE.md` matches code; records in sync (issues ↔ `IMPLEMENTATION.md`); commit discipline observed; coverage has not regressed, and any new gap is closed or classified.
-4. **Scope delta ≥ 0** — after completion, scope position is non-decreasing, and the task's contribution toward the next rung is nameable. Repair tasks satisfy this at delta = 0 by restoring the loop invariant.
+4. **Scope delta ≥ 0** — after completion, scope position is non-decreasing on the target rung AND the step has decelerated no other scope-ladder rung, and the task's contribution toward the next rung is nameable. For this condition a rung is a row of the scope ladder (`docs/scope.md`); each pre-declared verification statement carries a rung tag in task-state (`IMPLEMENTATION.md` checkboxes + open issues — the independent channel; no ladder ⇒ this condition is vacuous, as for scope position). A step **decelerates** a rung iff it (a) makes false a previously-true verification statement on that rung, or (b) forces new verification statements onto that rung — a new statement is forced iff its record cites the step's commit as cause, and the Auditor rules on contested attribution at Audit item 6; refinement or decomposition of already-declared statements, and audit-discovered gaps (recorded, not caused), are not deceleration — counting declarations would reward leaving work undeclared. Repair tasks satisfy this at delta = 0 by restoring the loop invariant. A temporary deceleration is admissible only under a valid slingshot record (`HORIZONS.md`, Conditional commitments — Slingshot record; five fields, instantiated on the step's issue): present and valid is the test at completion — decidable within the session — and recovery inside the bound is verified at Audit item 6, where an unmet bound is a gap feeding Repair.
 5. **Legible** — completion leaves a trace: commit references its issue, checkbox flipped in the same commit, comment on the open issue.
 
 **Corollary (atomicity test):** if any condition is undecidable within one session, the task is not atomic — split it until success becomes decidable. Atomicity and decidability of success define each other.
@@ -118,13 +118,27 @@ decompose = atomicity constrains step granularity, never goal eligibility; a dir
             that outranks the current step is decomposed into atomic steps and scored,
             never dismissed whole; ranking ranks directions, Decide picks the next atomic
             step toward the top-ranked direction
+cross     = a step fails cross iff its forecast decelerates any non-target rung
+            (Definition of Success 4 metric: regression or forced-new statements)
+            without a valid slingshot record covering the affected rung
+            (HORIZONS.md, Slingshot record) — an eligibility gate only: cross-failing
+            steps remain feasible and scored, never silently excluded; not the
+            terminal-bound filter (`HORIZONS.md`, Filter before rank)
 eligible  = { s ∈ choosable : s meets its Activation condition — forecast RAROC ≥ 1 for
             recoverable scalar steps; the licensed profile condition for steps committing
-            irrecoverable margin (HORIZONS.md, Conditional commitments) }
+            irrecoverable margin (HORIZONS.md, Conditional commitments)
+            ∧ survives cross }
 next_step = argmax RAROC(s) over s ∈ eligible, if eligible ≠ ∅
             else no step executes; choosable = ∅ with feasible ≠ ∅ ⇒ the top-scoring
-            feasible step awaits sanction; eligible = ∅ with choosable ≠ ∅ ⇒ sub-unit
-            signal (surface); feasible = ∅ ⇒ neither signal has a referent — Orient
+            feasible step awaits sanction; eligible = ∅ with choosable ≠ ∅ splits,
+            exhaustive: cross-only — some choosable step meets Activation and fails
+            only cross; takes precedence, Steward work can unblock — ⇒ the Steward
+            writes the missing slingshot record or decomposes the step, cycle work,
+            no Owner signal, and if neither yields an eligible step that step is
+            recorded ineligible and the else-branch re-evaluates without it;
+            Activation-below — every choosable step falls below its Activation
+            condition — ⇒ sub-unit signal (surface);
+            feasible = ∅ ⇒ neither signal has a referent — Orient
             resolves which state obtains (surface)
 commit    = evaluated after next_step, on the step that opens or extends a commitment:
             s survives filter ∧ activation evidence valid ∧ s = next_step

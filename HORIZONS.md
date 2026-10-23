@@ -44,6 +44,8 @@ Later carries one property and no content: **it ends.** The bound is never consu
 
 **Therefore the boundary is a filter applied before ranking, not a term inside a sum.** Any commitment negative there is excluded regardless of near return. The filter fires on compiled structure, never on disposition and never on a computed ratio: a commitment whose near return degrades its own capital keeps a locally valid ratio the whole way down.
 
+Cross-rung exclusion (`CYCLE.md`, selection function `cross`) is not this filter: it gates eligibility on recoverable rung deltas inside the ladder — a per-rung profile condition applied to already-scored steps — and never computes against the terminal-bound denominator. This filter still excludes on non-convertible denominators before any scoring runs.
+
 ---
 
 ## Profile, not total
@@ -84,6 +86,16 @@ Canonical prose: `docs/resonance-matrix.md` (the Conditional Resonance Matrix, "
 | Invalidation | What finding defeats the thesis or expires the evidence? |
 | Exit | What margin condition triggers Retiring; what capacity must survive to reach Closed? |
 | Authority | Who verifies the evidence and rules the transition? (No role grades itself; Acceptance-class disposition remains Owner-reserved.) |
+
+**Slingshot record** — five-field home for a temporary rung deceleration (`CYCLE.md` Definition of Success 4 points here). Instantiated on the step's issue, before execution, by any step whose forecast increases a non-target rung's distance; a commitment-opening step may carry it alongside the commitment record.
+
+| Field | Question it answers |
+|---|---|
+| Affected rung | Which non-target scope-ladder rung's distance increases, and by how many open verification statements? |
+| Recovery condition and bound | What independently observable evidence, at what stated bound, restores the distance? |
+| Margin | Only recoverable margin is spent — stricter than the selection-function filter (`CYCLE.md`), which excludes terminal-bound-negative commitments and irrecoverable-for-recoverable trades; this record never licenses past the terminal-bound filter |
+| Recovery observability | Who observes recovery at the bound (the Auditor per `ROLES.md` — no role grades itself), and through what channel — never the step's own claim? |
+| Higher-rung effect | At least one named rung above the affected rung (or the top rung — the terminal form's) strictly improves by the recovery bound — strictly improves = at least one pre-declared verification statement on that rung becomes true by the bound, observed per Recovery observability — and no rung above the affected rung is decelerated further, stated per rung, no netting (profile, not total) |
 
 ---
 
@@ -126,3 +138,4 @@ Spans: **1–3 risk management** (responses exist, capital recoverable, readings
 | Reinstatement | Successor derived by importing old terms, thresholds, rules | Rebuild the term set from the changed substrate |
 | Under-refinement | Commitment run at a set too coarse to hold its failure mode | Self-concealing — check the split signals |
 | Entitlement at threshold | Activation evidence treated as allocation ("threshold met, so fund it") | Run the selection function; a met threshold establishes eligibility only |
+| Local acceleration, cross-rung deceleration | Target verification holds while another rung has been decelerated (Definition of Success 4 metric: regression or forced-new statements) without a valid Slingshot record | Missing or unmet Slingshot record (`HORIZONS.md`, five fields; `CYCLE.md` Definition of Success 4); enforce via Audit item 6 Cross-rung integrity |
