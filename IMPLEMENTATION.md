@@ -18,6 +18,15 @@
   - **Audit:** post-commit Post-Phase Audit per `ROLES.md` — Auditor and Critic as distinct instances; closure record and instance IDs in `docs/walrus-2026-11-06.md`.
   - **Commit:** `755aaf6` — one logical unit: `CYCLE.md` (import) + `IMPLEMENTATION.md` (this record, checkbox flipped); not pushed. DoS-5 issue leg: no issue exists for this task (recorded per the cycle's task-form alternative); `gh` CLI is non-functional (HTTP 403, account suspended — same environment fact recorded in `docs/walrus-2026-11-03.md`), so the issue leg is declared an environment deviation, to be closed when GitHub access returns.
 
+### 2026-11-07 — CYCLE.md coherence round: basis requirement in the two remaining restatements
+
+- [x] Close the two out-of-scope gaps recorded at the 2026-11-06 import closure: extend both remaining V/P/C restatements in `CYCLE.md` to carry the basis requirement alongside V, P, C, echoing the amended activation sentence's wording — (1) the Decide section's Output line (forecast shorthand "(V, P, C)"), (2) the Autonomy section's sanction-request Forecast field. Exactly two lines change in `CYCLE.md`; no other canon file is touched. Rung tag: n/a — no `docs/scope.md` ladder in this repo.
+  - **Basis of decision: Owner ruling, 2026-11-07 ("Proceed" on the remaining-changes list).** The decision is the Owner's legislative act. Sanction recorded here and in the walrus addendum — no issue exists (`gh` non-functional, HTTP 403; file-record convention per the 2026-11-03 precedent).
+  - **Forecast: not scored.** Owner-ruled step; no admissible basis for V or P exists in the record, and none is to be constructed from the import round's aggregates. The Default Activation does not apply to an Owner-sanctioned step; the ruling itself is the authority for execution.
+  - **Verification statement (pre-declared):** (1) both restatements name the basis alongside V, P, C with wording echoing the activation sentence ("and the basis required by the definition"); (2) `git diff` against HEAD shows exactly two modified lines in `CYCLE.md` — the Decide Output line and the Autonomy Forecast field — and no other change in any canon file; (3) no V/P/C-only forecast-component enumeration remains in `CYCLE.md`.
+  - **Status: pre-declared before execution (2026-11-07)** — unlike the 2026-11-06 import round, this record precedes the edit.
+  - **Outcome (feedback, 2026-11-07):** executed exactly as pre-declared — verification statement confirmed by both reviewers. Audit CLEAN-WITH-DECLARED-ITEMS (Auditor `ses_e48cba5a1ffeAyo1THBzlbEDCm`); Critic PUSH, all six claims CONFIRMED (`ses_e48cb93c8ffeZYHhimgVHBOVi3`); zero in-scope gaps. **Commit:** this commit — one logical unit: the two `CYCLE.md` restatements + this record (checkbox flipped in the same commit) + the walrus addendum; not pushed. **Realized cost: not measured** — this round has no session-start timestamp in the record, so no wall-clock figure is recorded (wall-clock only if measured); **no realized RAROC ratio** (forecast not scored — Owner-ruled).
+
 ---
 
 ## Phase 0 — Discovery
