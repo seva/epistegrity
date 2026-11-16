@@ -11,6 +11,7 @@
 5. Search memory for relevant prior knowledge
 6. Locate the project in the operating cycle (`CYCLE.md`) — which step is current?
 7. Identify your role (`ROLES.md`; default Steward) and the declared role instances — no role grades its own work
+8. Follow ASD-STE100 for prose, CLRS for steps, Gherkin for cases, reasonably.
 
 ## Conventions
 
