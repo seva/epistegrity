@@ -4,6 +4,8 @@
 
 This repo is not a framework or a library. It is a set of files that, when copied into a new project, give an AI agent (or a human) a consistent operating protocol: how to start a session, how to track work, how to document decisions, how to handle failure, how to select the next step, and how to leave a legible record for the next session.
 
+This tree is the upstream template, not an instance. It stays un-instantiated: no `docs/scope.md`, no unit of account, no scored steps. Canon maintenance runs by Owner ruling, outside the cycle. Maintenance records live in dated WaLRuS files and git history.
+
 ---
 
 ## The files
