@@ -42,6 +42,12 @@
   - **Verification statement (pre-declared):** (1) `README.md` Origin contains no round number, issue number, ruling date, or blob hash, and states the sources, the extraction-follows-live-validation rule, and the chronicle pointer; (2) `docs/raroc-pipeline.md` contains no retired-form usage (`scales`, `floor`, the C-cost scale, `sub-unit`) and no full-hash duplicate, carrying ID + nonce as its provenance pointer — the `(C1, C2, C3)` canon-boundary label is a clause reference, classified non-remnant (2026-11-06 precedent); (3) the commit touches exactly `README.md`, `docs/raroc-pipeline.md`, `IMPLEMENTATION.md`, `docs/walrus-2026-11-17.md`.
   - **Status:** executed same session as pre-declaration; verification self-run (mechanical greps), the Owner reviewing in-channel — flagged for the next Post-Phase Audit. Pending-work and gray-zone findings recorded in `docs/walrus-2026-11-17.md` addendum; they gate nothing in this commit.
 
+### 2026-11-17 — Owner ruling: no P term in the sheet (Critic N2 closed)
+
+- [x] Record the Owner ruling of 2026-11-17 (in-session): the formal definition contains no P term. Probability enters a sheet only as PD, LGD, and EAD inside Expected Loss, and inside a figure's own derivation from the step's record. Execute the canon purge of the P residue: `CYCLE.md:36` — "P on the sheet is the epistemic discount" cut, replaced by the derivation-and-Expected-Loss rule; `CYCLE.md:32` — "epistemic discount (a lower P)" replaced; selection-function `score` line — "epistemic discount P" replaced. The "P" in "PRAROC-7" (`HORIZONS.md:3`) is the process name; it stands. Queued for sender-side coordination (byte-synced fleet text): `HORIZONS.md:59–60` and `docs/praroc-paradigm.md:161, 174` carry the same residue. The first-scoring-event sheets of this session are corrected accordingly: the probability values stand, their label and placement were wrong, totals unchanged (LGD 1.0 on every removed exposure). Basis: Owner ruling. Forecast: not scored — Owner-ruled (2026-11-07 precedent). Rung tag: n/a.
+  - **Verification statement (pre-declared):** (1) `CYCLE.md` returns zero hits for "epistemic discount" and for "P on the sheet"; (2) the selection-function `score` line contains no P term; (3) the commit touches exactly `CYCLE.md`, `IMPLEMENTATION.md`, `docs/walrus-2026-11-17.md`.
+  - **Status:** pre-declared and executed in the same session; the Owner reviewed in-channel.
+
 ---
 
 ## Phase 0 — Discovery
