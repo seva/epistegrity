@@ -28,11 +28,18 @@ Session scope: [one sentence describing what this session covered]
 
 -
 
+<!-- Decomposition dynamics (required if a split was made or deferred this session): which parent direction was cut or held monolithic, expected boundary artifacts that would wake any SUSPENDED node. -->
+
+-
+
 ## Decisions
 
 <!-- Key choices made this session and their rationale. Should be specific enough that the alternative is clear. -->
 
--
+- Decomposed: [No (Monolithic) / Yes (Fractal)]  <!-- required every session -->
+- Cut Hurdle (RAROC_D): [Forecast score, or N/A]  <!-- required every session; N/A if Decomposed = No -->
+- Lifecycle Nodes Created: [e.g., 2 Active, 1 Suspended]  <!-- required every session; None if monolithic -->
+- Realized Yield Calibration: [Forecast RAROC vs Realized Yield Y = V_realized / C_spent]  <!-- required every session; pending until children execute -->
 
 ## Alignment
 
