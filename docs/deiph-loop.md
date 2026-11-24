@@ -51,7 +51,7 @@ DEIPH-LOOP(H, budget)                 ▹ H: hope store (latent)
 DESCEND(h, ℓ, O, p, r)
 1  if p is still the right target given r          ▹ D → E
 2      retry with the next plan in O; return
-3  O′ ← GENERATE(ℓ, r)                              ▹ E → I: replan with evidence
+3  O′ ← GENERATE(ℓ, r)                              ▹ E → I: replan with evidence; include inversion of external dependencies (CYCLE.md Autonomy)
 4  if O′ ≠ ∅
 5      re-enter at COMMIT(O′); return
 6  REQUEST(ℓ, r)                                    ▹ I → P: escalate by label
@@ -67,7 +67,7 @@ DESCEND(h, ℓ, O, p, r)
 | `Do → Imagine` | Action fails so badly that the target is invalid; replan at once |
 | `Imagine → Hope` | No options exist; park without escalation |
 | `Hope → Envision` | Hope matches a known target from the past; skip articulation and generation |
-| `Envision → Pray` | Target is set, but the agent lacks capability or permission; request |
+| `Envision → Pray` | Target is set, but the agent lacks capability or permission, and inversion has failed; request |
 | `Pray → Do` | External agent grants the request or does the work; act |
 
 ---
@@ -77,11 +77,31 @@ DESCEND(h, ℓ, O, p, r)
 ```gherkin
 Feature: DEIPH agent governance
 
-  Scenario: Cycle-bounded autonomy
-    Given the agent is not inside an active CYCLE.md run or Owner-invoked session
-    When a hope rises above the salience threshold
-    Then the agent may articulate it as a label
-    But the agent does not execute any action outside an active cycle
+  Scenario: Invocation inside an instance
+    Given the loop runs in an instance governed by CYCLE.md
+    When Decide selects a step
+    Then that selection invokes the loop for the step's hope
+    And no Owner invocation is required
+
+  Scenario: Hopes not selected
+    Given a hope is not the step that Decide selected
+    When it rises above the salience threshold
+    Then the agent may articulate it as a label and score it
+    But the agent does not execute any action for it
+
+  Scenario: Sanction request does not block
+    Given a committed plan needs an unsanctioned external dependency
+    And inversion of the dependency has failed
+    When REQUEST goes to the Owner
+    Then it carries the six-field sanction-request record (CYCLE.md Autonomy)
+    And the loop continues with the next choosable step
+    And the loop does not wait for the Owner
+
+  Scenario: Invocation outside an instance
+    Given the loop runs without CYCLE.md
+    When the operator has not invoked the loop
+    Then the agent may articulate hopes as labels
+    But the agent does not execute any action
 
   Scenario: Feeding
     Given an action has passed its acceptance test
@@ -100,7 +120,7 @@ Feature: DEIPH agent governance
     And the Critic may falsify the acceptance test before EXECUTE
 ```
 
-**Request routing (`REQUEST`):** a label goes to the **Owner** if it requests permission and to a **declared instance** (`ROLES.md`) if it requests a capability (Ichnos reference: MCP memory bus with `to:`, `attention`, `reason:` tags).
+**Request routing (`REQUEST`):** a label goes to the **Owner** as a sanction-request record (`CYCLE.md` Autonomy, six fields) if it requests permission and to a **declared instance** (`ROLES.md`) if it requests a capability (Ichnos reference: MCP memory bus with `to:`, `attention`, `reason:` tags).
 
 ---
 
