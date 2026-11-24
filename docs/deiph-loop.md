@@ -1,6 +1,6 @@
 # DEIPH Loop (Recommended Optional Tool)
 
-**Status:** Recommended, optional. `METHODOLOGY.md`, `CYCLE.md`, `HORIZONS.md`, and `ROLES.md` win on any conflict.
+**Status:** Recommended, optional. Validated on Ichnos (`2026-11-24`, `docs/walrus-2026-11-24.md`, commits `f31f9b8`..`913b99d`). `METHODOLOGY.md`, `CYCLE.md`, `HORIZONS.md`, and `ROLES.md` win on any conflict.
 
 This tool defines an agent execution loop with five states ordered by side-effect authority:
 
@@ -92,14 +92,25 @@ Feature: DEIPH agent governance
     Given k activations are logged
     When none of them passed the acceptance test
     Then the agent is retired for that class of hope
+
+  Scenario: Acceptance is not self-graded
+    Given the Steward has committed a plan and its acceptance test
+    When the Steward executes the plan
+    Then test(r) is an executable check or is evaluated by the Auditor
+    And the Critic may falsify the acceptance test before EXECUTE
 ```
+
+**Request routing (`REQUEST`):** a label goes to the **Owner** if it requests permission and to a **declared instance** (`ROLES.md`) if it requests a capability.
 
 ---
 
 ## Open Integration Points
 
-Downstream instances adopting this tool must specify:
-- **Salience model (`SELECT`):** how hopes are ranked and how parked hopes decay or merge.
+Downstream instances declare these in `AGENTS.md` Conventions; this file stays verbatim.
+
+- **Salience model (`SELECT`):** how hopes are ranked and how parked hopes decay or merge (Ichnos reference: `IMPLEMENTATION.md` + `CYCLE.md` RAROC).
 - **Label quality (`ARTICULATE`):** how label quality is checked before `GENERATE`.
-- **Gate (`GATE`):** epistemic/permission rule before `Do` (default to non-action under uncertainty).
+- **Label health:** log the label edit rate. A rate near zero means labels are accepted without review; it does not show that the labels are good.
+- **Gate (`GATE`):** epistemic/permission rule before `Do` (default to non-action under uncertainty; Ichnos reference: `docs/scope.md` compiled terminal-bound constraints).
+- **Parameters:** retirement threshold `k`, action window `w`, instance TTL `T`, `budget` unit and `cost(p)` (cost in the `HORIZONS.md` unit of account).
 - **Canon alignment:** reconcile `FEED` with `HORIZONS.md` marginal allocation and `Invocation only` with `CYCLE.md` Autonomy.
