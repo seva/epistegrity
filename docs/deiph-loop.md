@@ -77,11 +77,11 @@ DESCEND(h, ℓ, O, p, r)
 ```gherkin
 Feature: DEIPH agent governance
 
-  Scenario: Invocation only
-    Given the operator has not invoked the loop
+  Scenario: Cycle-bounded autonomy
+    Given the agent is not inside an active CYCLE.md run or Owner-invoked session
     When a hope rises above the salience threshold
     Then the agent may articulate it as a label
-    But the agent does not execute any action
+    But the agent does not execute any action outside an active cycle
 
   Scenario: Feeding
     Given an action has passed its acceptance test
@@ -113,4 +113,4 @@ Downstream instances declare these in `AGENTS.md` Conventions; this file stays v
 - **Label health:** log the label edit rate. A rate near zero means labels are accepted without review; it does not show that the labels are good.
 - **Gate (`GATE`):** epistemic/permission rule before `Do` (default to non-action under uncertainty; Ichnos reference: `docs/scope.md` compiled terminal-bound constraints).
 - **Parameters:** retirement threshold `k`, action window `w`, instance TTL `T`, `budget` unit and `cost(p)` (cost in the `HORIZONS.md` unit of account).
-- **Canon alignment:** reconcile `FEED` with `HORIZONS.md` marginal allocation and `Invocation only` with `CYCLE.md` Autonomy.
+- **Canon alignment:** reconcile `FEED` with `HORIZONS.md` marginal allocation.
