@@ -46,7 +46,7 @@ From that point: every session starts with `AGENTS.md`, work proceeds by `CYCLE.
 
 The protocol files evolve by extraction: downstream instances develop patterns under live operation, and the generalizable ones are distilled back here. Instances track the scaffold version they operate under with a `.epistegrity-version` file at their root containing the upstream commit SHA.
 
-Pin discipline: a `.epistegrity-version` bump is one commit unit that syncs every verbatim protocol file (`METHODOLOGY.md`, `CYCLE.md`, `HORIZONS.md`, `ROLES.md`, `docs/praroc-paradigm.md`, `docs/resonance-matrix.md`, templates) to the pinned tree, or declares the deviation explicitly. Verify by blob SHA — `git hash-object` on the local file must equal the upstream blob SHA at the pinned ref. A pin that asserts a state the files do not have is drift, not versioning.
+Pin discipline: a `.epistegrity-version` bump is one commit unit that syncs every verbatim protocol file (`METHODOLOGY.md`, `CYCLE.md`, `HORIZONS.md`, `ROLES.md`, `docs/praroc-paradigm.md`, `docs/resonance-matrix.md`, `docs/deiph-loop.md`, templates) to the pinned tree, or declares the deviation explicitly. Verify by blob SHA — `git hash-object` on the local file must equal the upstream blob SHA at the pinned ref. A pin that asserts a state the files do not have is drift, not versioning.
 
 Breaking change: the bootstrap file was renamed `CLAUDE.md` → `AGENTS.md`. Instances pinned before the rename keep `CLAUDE.md` — it stays valid at their pinned tree; the bump that crosses the rename renames the file and updates its references.
 
