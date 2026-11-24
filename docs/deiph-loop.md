@@ -1,6 +1,6 @@
 # DEIPH Loop (Recommended Optional Tool)
 
-**Status:** Recommended, optional. Validated on Ichnos (`seva/Ichnos:docs/walrus-2026-11-24.md`, commits `f31f9b8`..`913b99d`) for: states and side-effect classes, label contract, `REQUEST` routing, `GATE`, `SELECT`. Not yet validated: `Feeding`, `Retirement`, `budget`/`cost(p)`, label health. `METHODOLOGY.md`, `CYCLE.md`, `HORIZONS.md`, and `ROLES.md` win on any conflict.
+**Status:** Recommended, optional. Validated on Ichnos (`seva/Ichnos:docs/walrus-2026-11-24.md`, commits `f31f9b8`..`913b99d`) for: states and side-effect classes, label contract, `REQUEST` routing, `GATE`, `SELECT`. Not yet validated: `Feeding`, `Retirement`, `budget`/`cost(p)`, label health, Decide-invocation, Autonomy scenarios, inversion-before-REQUEST. `METHODOLOGY.md`, `CYCLE.md`, `HORIZONS.md`, and `ROLES.md` win on any conflict.
 
 This tool defines an agent execution loop with five states ordered by side-effect authority:
 
