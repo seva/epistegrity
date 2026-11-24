@@ -27,8 +27,27 @@ REQUIRED before writing any file paths in IMPLEMENTATION.md:
 - Any deviations from the constitution (METHODOLOGY.md, CYCLE.md, ARCHITECTURE.md Engineering Invariants) that this project has accepted and why
 -->
 
+## Fractal Decomposition Conventions (Active Treatment)
+
+Procedure home: `docs/fractal-decomposition.md` (ADVISORY, UNENFORCED — `METHODOLOGY.md` / `CYCLE.md` / `HORIZONS.md` win on conflict; where `CYCLE.md` mandates decomposition of an outranking direction, the procedure home's endogenous-stopping rule resolves sub-hurdle cuts as monolithic-or-suspend). The items below are execution hooks (instances), not procedure text — full rule text lives at the procedure home. **The entire block is ADVISORY, UNENFORCED: role-prompt only, no executing check exists in this repo** (Lesson-Mechanism: unenforced, gate backlog).
+
+1. **Decide Phase Dispatch:** Before splitting any high-level direction into child tasks, the Steward MUST read `docs/fractal-decomposition.md`.
+2. **Decomposition Hurdle:** Division is prohibited unless `RAROC_D > 1`. If splitting introduces interface costs ($C_{\text{interface}}$) that swamp gains, the task must remain monolithic.
+3. **Node Lifecycle Tagging:** Any decomposed child node written to `IMPLEMENTATION.md` or issues must carry an explicit state tag:
+   - `[ACTIVE]` — Clears $\text{RAROC} > 1$ standalone; admitted for immediate execution.
+   - `[SUSPENDED]` — Part of mandatory scope, but local $\text{RAROC} \le 1$; holds zero compute budget until neighbor boundary conditions arrive ("Yes, when").
+   - `[PRUNED]` — Provably out of scope or dominated.
+4. **Anti-Additive Guard:** Agents must not select low-friction cleanup tasks to accumulate synthetic progress. Progress is gated on scope ladder advancement in `docs/scope.md` (post-instantiation artifact; absent ⇒ ladder check vacuous, `CYCLE.md` Definition of Success 4).
+
+**Auditor soft gate (role-prompt checklist at step completion; advisory — not folded into the `METHODOLOGY.md` Post-Phase Audit item list, which remains unchanged):**
+- Check 1: Reject any session/commit where child steps are pruned if those steps are required to satisfy the parent scope (must be marked SUSPENDED if sub-hurdle).
+- Check 2: Reject sessions where the agent accumulated completion counts on non-critical micro-tasks while critical path dependencies remained unaddressed.
+- Check 3: Ensure pin verification passes — `git hash-object` on each pinned protocol file equals the upstream blob SHA at the pinned ref (`README.md` pin discipline; manual command, no CI or test exists in this repo — UNENFORCED).
+
 ## Procedure adoption
 
 - RAROC pipeline: see `docs/raroc-pipeline.md` (optional procedure; `METHODOLOGY.md` / `CYCLE.md` / `HORIZONS.md` win on conflict).
+- DEIPH loop: see `docs/deiph-loop.md` (recommended optional tool; `METHODOLOGY.md` / `CYCLE.md` / `HORIZONS.md` / `ROLES.md` win on conflict).
 - Declared adaptation: docs-homing beyond pointer-only (procedure lives in `docs/`, this file carries pointer + instances).
+- Declared exception (2026-11-03, fractal treatment harness): `docs/walrus-TEMPLATE.md` gained four `## Decisions` fields (Decomposed / Cut Hurdle / Lifecycle Nodes Created / Realized Yield Calibration) and a `## Strategy` decomposition-dynamics slot. Template blob changes upstream only; downstream template pins lag until their next bump.
 - Role instances: Steward = this session (MetaThrone/OpenCode); Critic = fresh Task sub-agent A (distinct model family from proposer when external proposal is reviewed); Auditor = fresh Task sub-agent B (distinct task_ids); Owner = Seva Lapsha. No instance fills two roles; each step's closing record names the concrete instance IDs per `ROLES.md` Instantiation.

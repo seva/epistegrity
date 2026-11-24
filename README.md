@@ -23,6 +23,7 @@ This tree is the upstream template, not an instance. It stays un-instantiated: n
 | `docs/praroc-paradigm.md` | The Progressive RAROC paradigm (PRAROC-7) in full — reference doctrine behind `HORIZONS.md`: position sets and split signals, cases (codebase, role, enterprise), mnemonic, distilled rules. Copied for reference; never instantiated. |
 | `docs/resonance-matrix.md` | The Conditional Resonance Matrix — Owner-supplied canonical prose behind `HORIZONS.md` Conditional commitments: system-state transitions (False-Latent → State Change → True-Resonance → False-Decay), the "Yes, when" activation protocol, the funnel of reality, engineering for graceful entropy. Verbatim save for one Owner-ruled amendment (the admissibility-bounded "never No" form; original text in git history). Copied for reference; never instantiated. |
 | `docs/walrus-TEMPLATE.md` | Blank WaLRuS-DATA template. Copy to `docs/walrus-YYYY-MM-DD.md` at the end of any significant session. |
+| `docs/deiph-loop.md` | Recommended optional tool: five-state agent execution loop (ascent/descent, per-state side-effect classes, label contract, parking with residue, retirement test). |
 | `README.md` | This file. Replace with your project's README once instantiated. |
 
 ---
