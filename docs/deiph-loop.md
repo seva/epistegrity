@@ -1,6 +1,6 @@
 # DEIPH Loop (Recommended Optional Tool)
 
-**Status:** Recommended, optional. Validated on Ichnos (`seva/Ichnos:docs/walrus-2026-11-24.md`, commits `f31f9b8`..`913b99d`, operator-invoked) for: states and side-effect classes, label contract, `REQUEST` routing to declared instances, `GATE`, `SELECT`. Not yet validated: `Feeding`, `Retirement`, `budget`/`cost(p)`, label health, Decide-invocation, Autonomy scenarios, inversion-before-REQUEST, Owner routing as sanction-request record. `METHODOLOGY.md`, `CYCLE.md`, `HORIZONS.md`, and `ROLES.md` win on any conflict.
+**Status:** Recommended, optional. Validated on Ichnos (`seva/Ichnos:docs/walrus-2026-11-24.md`, commits `f31f9b8`..`913b99d`, operator-invoked) for: states and side-effect classes, label contract, `REQUEST` routing to declared instances, `GATE`, `SELECT`. Not yet validated: `Feeding`, `Retirement`, `budget`/`cost(p)`, label health, Decide-invocation, Autonomy scenarios, inversion-before-REQUEST, Owner routing as sanction-request record, `REQUEST` awaiting-response set (`W`). `METHODOLOGY.md`, `CYCLE.md`, `HORIZONS.md`, and `ROLES.md` win on any conflict.
 
 This tool defines an agent execution loop with five states ordered by side-effect authority:
 
@@ -26,22 +26,39 @@ This tool defines an agent execution loop with five states ordered by side-effec
 ## Main Loop
 
 ```
-DEIPH-LOOP(H, budget)                 ▹ H: hope store (latent)
-1  while H ≠ ∅ and budget > 0
-2      h ← SELECT(H)                   ▹ highest salience
+DEIPH-LOOP(H, budget)                 ▹ H: hope store; W ⊆ H: awaiting response
+1  while H − W ≠ ∅ and budget > 0
+2      h ← SELECT(H − W)               ▹ choosable hopes only
 3      ℓ ← ARTICULATE(h)               ▹ Pray: label, logged
 4      if ℓ = NIL
 5          DECAY(h); continue          ▹ no handle: h stays latent
 6      O ← GENERATE(ℓ)                 ▹ Imagine
 7      (p, test) ← COMMIT(O)           ▹ Envision: plan + acceptance test
 8      if not GATE(p)                  ▹ epistemic / permission gate
-9          REQUEST(ℓ, p); continue     ▹ skip E → P: ask an external agent
-10     r ← EXECUTE(p)                  ▹ Do
-11     if test(r)
-12         H ← H − {h}; FEED(h, r)
-13     else DESCEND(h, ℓ, O, p, r)
-14     budget ← budget − cost(p)
+9          REQUEST(ℓ, p); W ← W ∪ {h}  ▹ skip E → P; h not choosable until response
+10         budget ← budget − cost(REQUEST); continue
+11     r ← EXECUTE(p)                  ▹ Do
+12     if test(r)
+13         H ← H − {h}; FEED(h, r)
+14     else DESCEND(h, ℓ, O, p, r)
+15     budget ← budget − cost(p)
 ```
+
+**Response handlers:**
+
+```
+ON-RESPONSE(h, p, grant)
+1  W ← W − {h}
+2  if grant
+3      re-enter at EXECUTE(p)          ▹ P → D
+4  else PARK(h, residue(denial))       ▹ P → H
+
+ON-TIMEOUT(h)                          ▹ h ∈ W for longer than window w
+1  W ← W − {h}
+2  PARK(h, residue("no response"))
+```
+
+When `H − W = ∅`, the loop ends, but the enclosing cycle does not wait. `CYCLE.md` continues with other choosable steps, so this end state is not "blocked on owner".
 
 ---
 
@@ -96,6 +113,12 @@ Feature: DEIPH agent governance
     Then it carries the six-field sanction-request record (CYCLE.md Autonomy)
     And the loop continues with the next choosable step
     And the loop does not wait for the Owner
+
+  Scenario: A hope awaiting response is not re-selected
+    Given REQUEST has been sent for a hope
+    When SELECT runs before a response or timeout
+    Then that hope is not selected
+    And the REQUEST cost is charged to the budget once
 
   Scenario: Invocation outside an instance
     Given the loop runs without CYCLE.md
