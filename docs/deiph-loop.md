@@ -26,7 +26,7 @@ This tool defines an agent execution loop with five states ordered by side-effec
 ## Main Loop
 
 ```
-DEIPH-LOOP(H, budget)                 ▹ H: hope store; W ⊆ H: awaiting response
+DEIPH-LOOP(H, budget)                 ▹ H: hope store; W ← ∅ at entry; W ⊆ H: awaiting response
 1  while H − W ≠ ∅ and budget > 0
 2      h ← SELECT(H − W)               ▹ choosable hopes only
 3      ℓ ← ARTICULATE(h)               ▹ Pray: label, logged
@@ -35,7 +35,7 @@ DEIPH-LOOP(H, budget)                 ▹ H: hope store; W ⊆ H: awaiting respo
 6      O ← GENERATE(ℓ)                 ▹ Imagine
 7      (p, test) ← COMMIT(O)           ▹ Envision: plan + acceptance test
 8      if not GATE(p)                  ▹ epistemic / permission gate
-9          REQUEST(ℓ, p); W ← W ∪ {h}  ▹ skip E → P; h not choosable until response
+9          REQUEST(ℓ, p); W ← W ∪ {h}  ▹ skip E → P; resume EXECUTE(p) on grant; h not choosable until response
 10         budget ← budget − cost(REQUEST); continue
 11     r ← EXECUTE(p)                  ▹ Do
 12     if test(r)
@@ -47,11 +47,11 @@ DEIPH-LOOP(H, budget)                 ▹ H: hope store; W ⊆ H: awaiting respo
 **Response handlers:**
 
 ```
-ON-RESPONSE(h, p, grant)
+ON-RESPONSE(h, resume, grant)          ▹ resume: re-entry point recorded at the REQUEST site
 1  W ← W − {h}
-2  if grant
-3      re-enter at EXECUTE(p)          ▹ P → D
-4  else PARK(h, residue(denial))       ▹ P → H
+2  if grant and budget > 0 and within T  ▹ re-checks budget and loop lifetime before re-entry
+3      re-enter at resume              ▹ GATE site: EXECUTE(p); DESCEND site: GENERATE(ℓ, r)
+4  else PARK(h, residue(denial or "budget exhausted" or "instance expired"))  ▹ P → H
 
 ON-TIMEOUT(h)                          ▹ h ∈ W for longer than window w
 1  W ← W − {h}
@@ -71,8 +71,8 @@ DESCEND(h, ℓ, O, p, r)
 3  O′ ← GENERATE(ℓ, r)                              ▹ E → I: replan with evidence; include inversion of external dependencies (CYCLE.md Autonomy)
 4  if O′ ≠ ∅
 5      re-enter at COMMIT(O′); return
-6  REQUEST(ℓ, r)                                    ▹ I → P: escalate by label
-7  PARK(h, residue(r))                              ▹ P → H: back to latent, enriched
+6  REQUEST(ℓ, r); W ← W ∪ {h}                      ▹ I → P: escalate by label; same W mechanism as the GATE site
+7  budget ← budget − cost(REQUEST)                 ▹ h not choosable until response or timeout; resume GENERATE(ℓ, r) on grant
 ```
 
 ---
@@ -155,5 +155,5 @@ Downstream instances declare these in `AGENTS.md` Conventions; this file stays v
 - **Label quality (`ARTICULATE`):** how label quality is checked before `GENERATE`.
 - **Label health:** log the label edit rate. A rate near zero means labels are accepted without review; it does not show that the labels are good.
 - **Gate (`GATE`):** epistemic/permission rule before `Do` (default to non-action under uncertainty; Ichnos reference: `docs/scope.md` compiled terminal-bound constraints).
-- **Parameters:** retirement threshold `k`, action window `w`, instance TTL `T`, `budget` unit and `cost(p)` (cost in the `HORIZONS.md` unit of account).
+- **Parameters:** retirement threshold `k`, action window `w`, instance TTL `T`, `budget` unit, `cost(p)`, `cost(REQUEST)` (costs in the `HORIZONS.md` unit of account), and `W` (initialized `∅` at loop entry; `W ⊆ H`).
 - **Canon alignment:** reconcile `FEED` with `HORIZONS.md` marginal allocation.
