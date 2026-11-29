@@ -47,18 +47,18 @@ DEIPH-LOOP(H, budget)                 ▹ H: hope store; W ← ∅ at entry; W �
 **Response handlers:**
 
 ```
-ON-RESPONSE(h, resume, grant)          ▹ resume: re-entry point recorded at the REQUEST site
+ON-RESPONSE(h, resume, grant)          ▹ resume: the GATE site's re-entry point; the DESCEND site releases for re-selection
 1  W ← W − {h}
 2  if grant and budget > 0 and the loop is still live  ▹ re-checks budget and loop lifetime before re-entry
-3      re-enter at resume              ▹ GATE site: EXECUTE(p); DESCEND site: SELECT, replanning from residue(r)
-4  else PARK(h, residue(denial or "budget exhausted" or "loop ended"))  ▹ P → H: outcome appended to the hope's evidence residue
+3      re-enter at resume              ▹ GATE site: EXECUTE(p); DESCEND site: SELECT — evidence residue carried by the hope
+4  else PARK(h, residue(denial or "budget exhausted" or "loop ended"))  ▹ outcome appended to the hope's evidence residue
 
 ON-TIMEOUT(h)                          ▹ h ∈ W for longer than window w
 1  W ← W − {h}
 2  PARK(h, residue("no response"))
 ```
 
-**PARK composes.** A park appends its outcome to the hope's existing evidence residue; it never overwrites. A hope that entered `W` carrying residue `r` leaves `W` carrying it.
+**PARK composes.** A park appends its outcome to the hope's existing evidence residue; it never overwrites. A hope parked at a REQUEST site keeps its evidence residue through the wait and any release.
 
 When `H − W = ∅`, the loop ends, but the enclosing cycle does not wait. `CYCLE.md` continues with other choosable steps, so this end state is not "blocked on owner".
 
@@ -88,7 +88,7 @@ DESCEND(h, ℓ, O, p, r)
 | `Imagine → Hope` | No options exist; park without escalation |
 | `Hope → Envision` | Hope matches a known target from the past; skip articulation and generation |
 | `Envision → Pray` | Target is set, but the agent lacks capability or permission, and inversion has failed; request |
-| `Pray → Do` | External agent grants the request or does the work; act. A DESCEND-site grant instead releases the parked hope for re-selection with its evidence (Pray → Hope) |
+| `Pray → Do` | External agent grants the request or does the work; act. A DESCEND-site grant instead releases the parked hope for re-selection with its evidence |
 
 ---
 
@@ -158,5 +158,5 @@ Downstream instances declare these in `AGENTS.md` Conventions; this file stays v
 - **Label quality (`ARTICULATE`):** how label quality is checked before `GENERATE`.
 - **Label health:** log the label edit rate. A rate near zero means labels are accepted without review; it does not show that the labels are good.
 - **Gate (`GATE`):** epistemic/permission rule before `Do` (default to non-action under uncertainty; Ichnos reference: `docs/scope.md` compiled terminal-bound constraints).
-- **Parameters:** retirement threshold `k`, action window `w`, instance TTL `T`, `budget` unit, `cost(p)`, `cost(REQUEST)` (costs in the `HORIZONS.md` unit of account), and `W` (initialized `∅` at loop entry; `W ⊆ H`).
+- **Parameters:** retirement threshold `k`, action window `w`, instance TTL `T` (enforced by the hosting instance, not by the loop pseudocode), `budget` unit, `cost(p)`, `cost(REQUEST)` (costs in the `HORIZONS.md` unit of account), and `W` (initialized `∅` at loop entry; `W ⊆ H`).
 - **Canon alignment:** reconcile `FEED` with `HORIZONS.md` marginal allocation.
