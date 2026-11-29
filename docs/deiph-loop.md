@@ -35,7 +35,7 @@ DEIPH-LOOP(H, budget)                 ▹ H: hope store; W ← ∅ at entry; W �
 6      O ← GENERATE(ℓ)                 ▹ Imagine
 7      (p, test) ← COMMIT(O)           ▹ Envision: plan + acceptance test
 8      if not GATE(p)                  ▹ epistemic / permission gate
-9          REQUEST(ℓ, p); W ← W ∪ {h}  ▹ skip E → P; resume EXECUTE(p) on grant; h not choosable until response
+9          REQUEST(ℓ, p); W ← W ∪ {h}  ▹ skip E → P; resume EXECUTE(p) on grant; h not choosable until response or timeout
 10         budget ← budget − cost(REQUEST); continue
 11     r ← EXECUTE(p)                  ▹ Do
 12     if test(r)
@@ -49,14 +49,16 @@ DEIPH-LOOP(H, budget)                 ▹ H: hope store; W ← ∅ at entry; W �
 ```
 ON-RESPONSE(h, resume, grant)          ▹ resume: re-entry point recorded at the REQUEST site
 1  W ← W − {h}
-2  if grant and budget > 0 and within T  ▹ re-checks budget and loop lifetime before re-entry
-3      re-enter at resume              ▹ GATE site: EXECUTE(p); DESCEND site: GENERATE(ℓ, r)
-4  else PARK(h, residue(denial or "budget exhausted" or "instance expired"))  ▹ P → H
+2  if grant and budget > 0 and the loop is still live  ▹ re-checks budget and loop lifetime before re-entry
+3      re-enter at resume              ▹ GATE site: EXECUTE(p); DESCEND site: SELECT, replanning from residue(r)
+4  else PARK(h, residue(denial or "budget exhausted" or "loop ended"))  ▹ P → H: outcome appended to the hope's evidence residue
 
 ON-TIMEOUT(h)                          ▹ h ∈ W for longer than window w
 1  W ← W − {h}
 2  PARK(h, residue("no response"))
 ```
+
+**PARK composes.** A park appends its outcome to the hope's existing evidence residue; it never overwrites. A hope that entered `W` carrying residue `r` leaves `W` carrying it.
 
 When `H − W = ∅`, the loop ends, but the enclosing cycle does not wait. `CYCLE.md` continues with other choosable steps, so this end state is not "blocked on owner".
 
@@ -72,7 +74,8 @@ DESCEND(h, ℓ, O, p, r)
 4  if O′ ≠ ∅
 5      re-enter at COMMIT(O′); return
 6  REQUEST(ℓ, r); W ← W ∪ {h}                      ▹ I → P: escalate by label; same W mechanism as the GATE site
-7  budget ← budget − cost(REQUEST)                 ▹ h not choosable until response or timeout; resume GENERATE(ℓ, r) on grant
+7  budget ← budget − cost(REQUEST)                 ▹ h not choosable until response or timeout
+8  PARK(h, residue(r))                             ▹ P → H: back to latent, enriched; W holds re-selection until response or timeout
 ```
 
 ---
@@ -85,7 +88,7 @@ DESCEND(h, ℓ, O, p, r)
 | `Imagine → Hope` | No options exist; park without escalation |
 | `Hope → Envision` | Hope matches a known target from the past; skip articulation and generation |
 | `Envision → Pray` | Target is set, but the agent lacks capability or permission, and inversion has failed; request |
-| `Pray → Do` | External agent grants the request or does the work; act |
+| `Pray → Do` | External agent grants the request or does the work; act. A DESCEND-site grant instead releases the parked hope for re-selection with its evidence (Pray → Hope) |
 
 ---
 
