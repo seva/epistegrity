@@ -24,7 +24,6 @@ This tree is the upstream template, not an instance. It stays un-instantiated: n
 | `docs/resonance-matrix.md` | The Conditional Resonance Matrix — Owner-supplied canonical prose behind `HORIZONS.md` Conditional commitments: system-state transitions (False-Latent → State Change → True-Resonance → False-Decay), the "Yes, when" activation protocol, the funnel of reality, engineering for graceful entropy. Verbatim save for one Owner-ruled amendment (the admissibility-bounded "never No" form; original text in git history). Copied for reference; never instantiated. |
 | `docs/walrus-TEMPLATE.md` | Blank WaLRuS-DATA template. Copy to `docs/walrus-YYYY-MM-DD.md` at the end of any significant session. |
 | `docs/critic-prompt-TEMPLATE.md` | Critic prompt template (ADVISORY, unenforced). Falsification mandate; input is claim and evidence only; output is defects, prior art, practicality, verdict. A floor, not a ceiling. |
-| `docs/critic-packet-ort-steward-2026-12-04.md` | Dated Critic packet for the 2026-12-04 ort-steward round: claims, commit SHAs, evidence pointers, term sheets, overlap records. |
 | `docs/raroc-pipeline.md` | Optional procedure: RAROC pipeline. `METHODOLOGY.md`, `CYCLE.md`, and `HORIZONS.md` win on conflict. |
 | `docs/deiph-loop.md` | Recommended optional tool: five-state agent execution loop (ascent/descent, per-state side-effect classes, label contract, parking with residue, retirement test). |
 | `README.md` | This file. Replace with your project's README once instantiated. |
