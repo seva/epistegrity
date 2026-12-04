@@ -1,6 +1,6 @@
 # Operating Cycle
 
-A simple, iterative, scope-anchored loop. Deterministic: identical state yields identical next action. (UNENFORCED) WIP limit = 1. Runs until the terminal form declared in the project's scope document (`docs/scope.md`).
+A simple, iterative, scope-anchored loop. Deterministic: identical state yields identical next action (UNENFORCED). WIP limit = 1. Runs until the terminal form declared in the project's scope document (`docs/scope.md`).
 
 ---
 
