@@ -1,6 +1,6 @@
 # Operating Cycle
 
-A simple, iterative, scope-anchored loop. Deterministic: identical state yields identical next action (UNENFORCED). WIP limit = 1. Runs until the terminal form declared in the project's scope document (`docs/scope.md`).
+A simple, iterative, scope-anchored loop. Deterministic: identical state yields identical next action. WIP limit = 1. Runs until the terminal form declared in the project's scope document (`docs/scope.md`).
 
 ---
 
@@ -84,7 +84,7 @@ An atomic task succeeds iff all five hold. Success is a decidable conjunction, n
 
 **Corollary (atomicity test):** if any condition is undecidable within one session, the task is not atomic — split it until success becomes decidable. Atomicity and decidability of success define each other.
 
-**Feedback:** realized RAROC of completed tasks is recorded at success and consumed by Orient to calibrate future forecasts. The selection loop is closed — estimates that do not materialize correct themselves. (UNENFORCED)
+**Feedback:** realized RAROC of completed tasks is recorded at success and consumed by Orient to calibrate future forecasts. The selection loop is closed — estimates that do not materialize correct themselves.
 
 ---
 
