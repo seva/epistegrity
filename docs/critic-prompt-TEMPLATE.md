@@ -1,6 +1,6 @@
 # Critic Prompt Template
 
-Status: ADVISORY, UNENFORCED. No executing check exists in this repo. Role-prompt template for the Critic defined in `ROLES.md` (rules 2–3) and `CYCLE.md` Audit item 3. Promotion to enforced requires live validation in a downstream instance and a Critic pass (`README.md`, Origin).
+Status: ADVISORY. Promotion after downstream validation. Role-prompt template for the Critic defined in `ROLES.md` (rules 2–3) and `CYCLE.md` Audit item 3.
 
 ---
 
