@@ -10,7 +10,7 @@
 4. Check open GitHub issues for failures and decisions
 5. Search memory for relevant prior knowledge
 6. Locate the project in the operating cycle (`CYCLE.md`) — which step is current?
-7. Identify your role (`ROLES.md`; default Steward) and the declared role instances — no role grades its own work
+7. Identify your role (`ROLES.md`; default Steward) and, on instantiation, the declared role instances — no role grades its own work
 8. Follow ASD-STE100 for prose, CLRS for steps, Gherkin for cases, reasonably.
 
 ## Conventions
@@ -51,4 +51,4 @@ Procedure home: `docs/fractal-decomposition.md` (ADVISORY, UNENFORCED — `METHO
 - Declared adaptation: docs-homing beyond pointer-only (procedure lives in `docs/`, this file carries pointer + instances).
 - Declared exception (2026-11-03, fractal treatment harness): `docs/walrus-TEMPLATE.md` gained four `## Decisions` fields (Decomposed / Cut Hurdle / Lifecycle Nodes Created / Realized Yield Calibration) and a `## Strategy` decomposition-dynamics slot. Template blob changes upstream only; downstream template pins lag until their next bump.
 - Declared exception (2026-11-24, DEIPH loop): `Feeding`, `Retirement`, `budget`/`cost(p)`, label health, Decide-invocation, Autonomy scenarios, inversion-before-REQUEST, Owner routing as sanction-request record, `REQUEST` awaiting-response set (`W`) entered `docs/deiph-loop.md` by Owner ruling before downstream validation.
-- Role instances: `N/A — template frame; Owner in-channel review` (`docs/walrus-2026-11-17.md` Addendum 3). On instantiation, declare per `ROLES.md` Instantiation what fills Steward, Critic, Auditor, and Owner as distinct instances, any model-family separation constraint, and the hung-review round threshold `N` (default N = 1). No instance fills two roles; each step's closing record names the concrete instance IDs.
+- Role instances: `N/A — template frame; Owner in-channel review` (`docs/walrus-2026-11-17.md` Addendum 3); declaration site and separation rules: `ROLES.md` Instantiation.
