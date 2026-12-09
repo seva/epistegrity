@@ -58,3 +58,9 @@ Session scope: [one sentence describing what this session covered]
 <!-- Options considered and rejected this session. Brief: option + why rejected. -->
 
 -
+
+## Roles
+
+<!-- One entry per closed step, not one per session: a WaLRuS may cover several steps. Record only — this field does not enforce review; the check is the manual Audit item 3 (`CYCLE.md`). Obligation, separation rules, and accepted-record status: `ROLES.md` Instantiation. Template-frame value: `N/A — template frame; Owner in-channel review`. -->
+
+- [step name] — Steward: [instance ID, model family]; Critic: [instance ID, model family]; Auditor: [instance ID, model family]. <!-- one line per closed step -->
