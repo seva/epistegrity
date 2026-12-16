@@ -102,8 +102,9 @@ export default Plugin.define({
     // True when a session runs in the location of this plugin. The event stream carries every session of the server.
     async function inLocation(sessionID: string): Promise<boolean> {
       try {
-        const info = (await ctx.session.get({ sessionID })) as { directory?: string } | undefined
-        return sameDirectory(info?.directory, home)
+        // The read returns an object with one key, `data`, as the context read does.
+        const info = (await ctx.session.get({ sessionID })) as { directory?: string; data?: { directory?: string } } | undefined
+        return sameDirectory(info?.directory ?? info?.data?.directory, home)
       } catch (error) {
         log("error", "session.get.failed", sessionID, { message: messageOf(error) })
         return false
