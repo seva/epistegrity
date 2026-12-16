@@ -1,0 +1,21 @@
+{
+  "name": "@epistegrity/tripwires-plugin",
+  "version": "0.1.0",
+  "description": "OpenCode V2 server plugin that enforces the agent tripwires (docs/tripwires.feature). Draft: not installed anywhere.",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "files": [
+    "index.ts",
+    "src",
+    "test"
+  ],
+  "scripts": {
+    "test": "node --test test/core.test.ts test/replay.test.ts",
+    "replay": "node src/replay.ts"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": "*"
+  }
+}

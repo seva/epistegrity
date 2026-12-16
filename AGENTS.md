@@ -48,6 +48,7 @@ Procedure home: `docs/fractal-decomposition.md` (ADVISORY, UNENFORCED — `METHO
 
 - RAROC pipeline: see `docs/raroc-pipeline.md` (optional procedure; `METHODOLOGY.md` / `CYCLE.md` / `HORIZONS.md` win on conflict).
 - DEIPH loop: see `docs/deiph-loop.md` (recommended optional tool; `METHODOLOGY.md` / `CYCLE.md` / `HORIZONS.md` / `ROLES.md` win on conflict).
+- Agent tripwires: see `docs/tripwires.feature` (ADVISORY, unenforced) and `docs/tripwires.md` (placement, findings, the draft enforcer `plugins/tripwires/`, the replay evaluation). `METHODOLOGY.md` / `CYCLE.md` / `HORIZONS.md` / `ROLES.md` win on conflict.
 - Declared adaptation: docs-homing beyond pointer-only (procedure lives in `docs/`, this file carries pointer + instances).
 - Declared exception (2026-11-03, fractal treatment harness): `docs/walrus-TEMPLATE.md` gained four `## Decisions` fields (Decomposed / Cut Hurdle / Lifecycle Nodes Created / Realized Yield Calibration) and a `## Strategy` decomposition-dynamics slot. Template blob changes upstream only; downstream template pins lag until their next bump.
 - Declared exception (2026-11-24, DEIPH loop): `Feeding`, `Retirement`, `budget`/`cost(p)`, label health, Decide-invocation, Autonomy scenarios, inversion-before-REQUEST, Owner routing as sanction-request record, `REQUEST` awaiting-response set (`W`) entered `docs/deiph-loop.md` by Owner ruling before downstream validation.
