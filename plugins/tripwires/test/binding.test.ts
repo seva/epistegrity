@@ -1,7 +1,7 @@
 // Tests for the pure binding helpers. Run: node --test plugins/tripwires/test/
 import test from "node:test"
 import assert from "node:assert/strict"
-import { partsFromContext, readOptions } from "../src/binding.ts"
+import { isTurnEnd, partsFromContext, readOptions, sameDirectory } from "../src/binding.ts"
 import { verifyTurn } from "../src/core.ts"
 
 test("readOptions: defaults, explicit values, and a wrong type that falls back to the default", () => {
@@ -36,6 +36,16 @@ test("partsFromContext: maps parts from an info block and from a top-level role,
   const toolPart = parts[1]
   assert.equal(toolPart.kind === "tool" ? [toolPart.tool, toolPart.status, toolPart.input, toolPart.output].join("|") : "", "shell|completed|[object Object]|ok")
   assert.equal(verifyTurn(parts).length, 1)
+})
+
+test("sameDirectory and isTurnEnd: the helpers that scope the idle verifier", () => {
+  assert.equal(sameDirectory("C:\\Users\\seval\\Ichnos", "c:/users/seval/ichnos/"), true)
+  assert.equal(sameDirectory("C:\\Users\\seval\\Ichnos", "C:\\Users\\seval\\epistegrity"), false)
+  assert.equal(sameDirectory(undefined, undefined), false)
+  assert.equal(isTurnEnd("session.idle", { sessionID: "s" }), true)
+  assert.equal(isTurnEnd("session.status", { sessionID: "s", status: "idle" }), true)
+  assert.equal(isTurnEnd("session.status", { sessionID: "s", status: "busy" }), false)
+  assert.equal(isTurnEnd("session.created", { sessionID: "s" }), false)
 })
 
 test("partsFromContext: reads the data envelope the server returns, with assistant parts in content and the tool name in name", () => {

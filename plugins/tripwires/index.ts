@@ -4,7 +4,7 @@
 // (docs/tripwires.md, section 3). Field names the server did not show are listed as unverified there.
 
 import { Plugin } from "@opencode/plugin"
-import { partsFromContext, readOptions, type PluginOptions } from "./src/binding.ts"
+import { isTurnEnd, partsFromContext, readOptions, sameDirectory, type PluginOptions } from "./src/binding.ts"
 import {
   decide,
   emptyState,
@@ -25,6 +25,7 @@ import {
 
 interface Ctx {
   app: { version?: string }
+  location?: { directory?: string }
   options?: Record<string, unknown>
   storage: { get(key: string): Promise<unknown>; set(key: string, value: unknown): Promise<void> }
   tool: {
@@ -33,12 +34,13 @@ interface Ctx {
   }
   permission: { hook(name: "evaluate", callback: (event: unknown) => Promise<void>): Promise<unknown> }
   session: {
+    get(args: { sessionID: string }): Promise<unknown>
     context(args: { sessionID: string }): Promise<unknown>
     synthetic(args: { sessionID: string; text: string; metadata?: Record<string, unknown> }): Promise<unknown>
     instructions: { entry: { put(args: { sessionID: string; key: string; value: string }): Promise<void> } }
     hook(name: "prompt" | "context", callback: (event: unknown) => Promise<void> | void): Promise<unknown>
   }
-  event: { subscribe(args: { types: string[]; signal: AbortSignal }): AsyncIterable<{ type: string; data?: { sessionID?: string } }> }
+  event: { subscribe(args: { types?: string[]; signal: AbortSignal }): AsyncIterable<{ type: string; data?: { sessionID?: string } }> }
 }
 
 interface ToolEditor {
@@ -93,6 +95,19 @@ export default Plugin.define({
       console[level](JSON.stringify({ level, plugin: "epistegrity.tripwires", event, sessionID, ...detail }))
     }
     const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
+    // The directory of the location that loaded this plugin. Sessions elsewhere are not touched.
+    const home = ctx.location?.directory
+
+    // True when a session runs in the location of this plugin. The event stream carries every session of the server.
+    async function inLocation(sessionID: string): Promise<boolean> {
+      try {
+        const info = (await ctx.session.get({ sessionID })) as { directory?: string } | undefined
+        return sameDirectory(info?.directory, home)
+      } catch (error) {
+        log("error", "session.get.failed", sessionID, { message: messageOf(error) })
+        return false
+      }
+    }
 
     async function state(sessionID: string): Promise<SessionState> {
       let s = cache.get(sessionID)
@@ -256,9 +271,12 @@ export default Plugin.define({
     // The text checks run when a turn ends: unbacked action claim, negative claim.
     void (async () => {
       try {
-        for await (const event of ctx.event.subscribe({ types: ["session.idle"], signal: controller.signal })) {
+        // No type filter in the subscription: with one, the server delivered no event in the install test of 2026-12-16. The selection is made here.
+        const stream = ctx.event.subscribe({ signal: controller.signal })
+        for await (const event of stream) {
+          if (!isTurnEnd(event.type, event.data)) continue
           const sessionID = event.data?.sessionID
-          if (!sessionID) continue
+          if (!sessionID || !(await inLocation(sessionID))) continue
           try {
             await verify(sessionID)
           } catch (error) {

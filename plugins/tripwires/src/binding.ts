@@ -13,6 +13,18 @@ export function readOptions(raw: Record<string, unknown> | undefined): PluginOpt
   }
 }
 
+// Two paths name the same directory when they differ only in slash direction, letter case or a trailing slash.
+export function sameDirectory(a: string | undefined, b: string | undefined): boolean {
+  const norm = (p: string | undefined) => (p ?? "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase()
+  return norm(a) !== "" && norm(a) === norm(b)
+}
+
+// The events that mark the end of a turn: `session.status` with status "idle", or `session.idle`.
+export function isTurnEnd(type: string, data: unknown): boolean {
+  const status = (data as { status?: unknown } | null | undefined)?.status
+  return type === "session.idle" || (type === "session.status" && status === "idle")
+}
+
 // Turns the transcript the server returns into the part list the text checks read.
 // The server returns an object with one key, `data`, that holds the messages. An array is accepted as well.
 // Accepts a message with its id and role at the top, or inside an `info` block; parts in `parts` or `content`.
