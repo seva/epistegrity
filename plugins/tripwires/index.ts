@@ -8,17 +8,17 @@ import { partsFromContext, readOptions, type PluginOptions } from "./src/binding
 import {
   decide,
   emptyState,
+  evaluationCall,
   fileExpectation,
   findActionSentences,
-  findNegativeSentences,
   onAfter,
   onBefore,
   preview,
-  textsOf,
+  resultWithNotice,
   verifyTurn,
+  verifiedNegativeClaim,
   type AfterAction,
   type AfterEvent,
-  type Call,
   type MasteryEntry,
   type SessionState,
 } from "./src/core.ts"
@@ -111,9 +111,7 @@ export default Plugin.define({
 
     async function apply(sessionID: string, action: AfterAction, event: ResultEvent): Promise<void> {
       if (action.type === "rewrite") {
-        const previous = (event.result ?? {}) as { output?: unknown; content?: unknown }
-        const kept = Array.isArray(previous.content) ? previous.content : textsOf(previous.content).map((text) => ({ type: "text", text }))
-        event.result = { ...previous, content: [{ type: "text", text: action.text }, ...kept] }
+        event.result = resultWithNotice(event.result, action.text)
       } else if (action.type === "instruct") {
         await ctx.session.instructions.entry.put({ sessionID, key: action.key, value: action.text })
       } else {
@@ -202,10 +200,8 @@ export default Plugin.define({
       try {
         if (event.effect === "deny") return
         const s = await state(event.sessionID)
-        const pending = event.source?.id ? s.pending[event.source.id] : undefined
-        const call: Call = pending ? { tool: pending.tool, action: event.action, input: pending.input } : { tool: event.action ?? "", action: event.action }
-        // Without the pending call the input is unknown, so the expected-effect gate cannot match and does not run.
-        const decision = decide(s, call, pending ? options : { ...options, expectWrites: false })
+        const { call, rules } = evaluationCall(s, event.source?.id, event.action, options)
+        const decision = decide(s, call, rules)
         if (decision.effect === "deny") {
           event.effect = "deny"
           event.message = decision.message
@@ -235,15 +231,14 @@ export default Plugin.define({
       const sessionID = event.sessionID ?? ""
       corrections.set(sessionID, 0)
       try {
-        const text = event.prompt?.text ?? ""
-        const claims = findNegativeSentences(text)
-        if (sessionID && claims.length > 0 && /\bverified\b|\bchecked\b|facts i\b/i.test(text)) {
+        const claim = verifiedNegativeClaim(event.prompt?.text ?? "")
+        if (sessionID && claim) {
           await ctx.session.instructions.entry.put({
             sessionID,
             key: "tripwire.brief-claim",
             value:
               "The incoming prompt states, as verified, that a tool, task or capability is missing: " +
-              preview(claims[0], 200) +
+              claim +
               ". Treat that as a claim to test, not as a fact: search the registry and the docs with two more phrasings before you rely on it or repeat it.",
           })
         }

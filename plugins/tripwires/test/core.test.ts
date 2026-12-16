@@ -2,20 +2,24 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {
+  DEFAULT_OPTIONS,
   callKey,
   checkExpectation,
   classify,
   decide,
   emptyState,
+  evaluationCall,
   fileExpectation,
   findNegativeSentences,
   isReadOnlyShell,
   isSilentResult,
   onAfter,
   onBefore,
+  resultWithNotice,
   searchKind,
   splitSegments,
   verifyTurn,
+  verifiedNegativeClaim,
   type TurnPart,
 } from "../src/core.ts"
 
@@ -195,4 +199,22 @@ test("round 1 repairs: a revised expectation ends a mismatch hold; write verbs i
   // The pending call is recorded under its call id.
   onBefore(t, { tool: "read", input: { path: "a" } }, "call-1")
   assert.deepEqual(t.pending["call-1"], { tool: "read", input: { path: "a" } })
+})
+
+test("logic that the server binding uses: a verified claim in a prompt, the notice on a result, and the call behind a permission evaluation", () => {
+  assert.equal(verifiedNegativeClaim("Facts I verified: no scheduled task named *memory* exists."), "Facts I verified: no scheduled task named *memory* exists.")
+  assert.equal(verifiedNegativeClaim("There is no such tool."), undefined)
+  assert.equal(verifiedNegativeClaim("I checked the port."), undefined)
+  const r = resultWithNotice({ output: { a: 1 }, content: [{ type: "text", text: "old" }] }, "UNVERIFIED: x") as { output: unknown; content: { text: string }[] }
+  assert.deepEqual(r.content.map((c) => c.text), ["UNVERIFIED: x", "old"])
+  assert.deepEqual(r.output, { a: 1 })
+  assert.deepEqual((resultWithNotice(undefined, "n") as { content: unknown[] }).content, [{ type: "text", text: "n" }])
+  const s = emptyState()
+  onBefore(s, { tool: "shell", input: { command: "git push" } }, "c1")
+  const known = evaluationCall(s, "c1", "shell", DEFAULT_OPTIONS)
+  assert.deepEqual(known.call, { tool: "shell", action: "shell", input: { command: "git push" } })
+  assert.equal(known.rules.expectWrites, true)
+  const unknown = evaluationCall(s, "c9", "shell", DEFAULT_OPTIONS)
+  assert.deepEqual(unknown.call, { tool: "shell", action: "shell" })
+  assert.equal(unknown.rules.expectWrites, false)
 })

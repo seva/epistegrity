@@ -285,6 +285,13 @@ export function resultText(result: unknown): string {
   return textsOf(r.content).join("\n") + "\n" + stableStringify(r.output ?? null)
 }
 
+// The same result with a notice text placed before its content.
+export function resultWithNotice(previous: unknown, text: string): { output?: unknown; content: unknown[] } {
+  const r = (previous ?? {}) as { output?: unknown; content?: unknown }
+  const kept: unknown[] = Array.isArray(r.content) ? r.content : textsOf(r.content).map((t) => ({ type: "text", text: t }))
+  return { ...r, content: [{ type: "text", text }, ...kept] }
+}
+
 export function checkExpectation(exp: Expectation, result: unknown): Check {
   const a = exp.assert
   if (!a) return { kind: "unchecked" }
@@ -352,6 +359,14 @@ export function fileExpectation(
 // Records the call under its call id, so the permission hook can find the input of that call.
 export function onBefore(state: SessionState, call: Call, callID?: string): void {
   if (callID) state.pending[callID] = call
+}
+
+// The call a permission evaluation refers to, and the rules that apply to it.
+export function evaluationCall(state: SessionState, callID: string | undefined, action: string | undefined, options: Options): { call: Call; rules: Options } {
+  const pending = callID ? state.pending[callID] : undefined
+  if (pending) return { call: { tool: pending.tool, action, input: pending.input }, rules: options }
+  // Without the pending call the input is unknown, so the expected-effect gate cannot match and does not run.
+  return { call: { tool: action ?? "", action }, rules: { ...options, expectWrites: false } }
 }
 
 // An expectation matches one exact call: same tool, same input.
@@ -512,6 +527,15 @@ export function findActionSentences(text: string): string[] {
 
 export function findNegativeSentences(text: string): string[] {
   return splitSentences(text).filter((s) => NEGATIVE_CLAIM.test(s) && CAPABILITY.test(s))
+}
+
+// Words that present a statement as checked.
+const VERIFIED_MARK = /\bverified\b|\bchecked\b|facts i\b/i
+
+// The first sentence of a prompt that states a missing tool or capability as verified, if there is one.
+export function verifiedNegativeClaim(text: string): string | undefined {
+  const claims = findNegativeSentences(text)
+  return claims.length > 0 && VERIFIED_MARK.test(text) ? focus(claims[0]) : undefined
 }
 
 export type TurnPart =
