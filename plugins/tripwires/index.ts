@@ -4,7 +4,8 @@
 // (docs/tripwires.md, section 3). Field names the server did not show are listed as unverified there.
 
 import { Plugin } from "@opencode/plugin"
-import { isTurnEnd, partsFromContext, readOptions, sameDirectory, type PluginOptions } from "./src/binding.ts"
+import { partsFromContext, readOptions, type PluginOptions } from "./src/binding.ts"
+import { isTurnEnd, sameDirectory } from "./src/scope.ts"
 import {
   decide,
   emptyState,
