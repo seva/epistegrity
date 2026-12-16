@@ -26,7 +26,7 @@ This tree is the upstream template, not an instance. It stays un-instantiated: n
 | `docs/critic-prompt-TEMPLATE.md` | Critic prompt template (ADVISORY, unenforced). Falsification mandate; input is claim and evidence only; output is defects, prior art, practicality, verdict. A floor, not a ceiling. |
 | `docs/raroc-pipeline.md` | Optional procedure: RAROC pipeline. `METHODOLOGY.md`, `CYCLE.md`, and `HORIZONS.md` win on conflict. |
 | `docs/deiph-loop.md` | Recommended optional tool: five-state agent execution loop (ascent/descent, per-state side-effect classes, label contract, parking with residue, retirement test). |
-| `docs/tripwires.feature` | Agent tripwires: eight Gherkin scenarios for agent calls (expected effect first, backed claims, read-back after a silent result, negative claims, errors, mismatch, irreversible steps, mastery). ADVISORY, unenforced. Record: `docs/tripwires.md`. |
+| `docs/tripwires.feature` | Agent tripwires: eight Gherkin scenarios for agent calls (expected effect first, backed claims, read-back after a silent result, negative claims, errors, mismatch, irreversible steps, mastery). ADVISORY, unenforced. |
 | `README.md` | This file. Replace with your project's README once instantiated. |
 
 ---
