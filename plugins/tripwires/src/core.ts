@@ -421,7 +421,16 @@ function isFirstContact(state: SessionState, tool: string): boolean {
   return !state.briefed.includes(tool) && !state.seen.includes(tool)
 }
 
-export function decide(state: SessionState, call: Call, options: Options = DEFAULT_OPTIONS): Decision {
+// Every gate text starts with this marker. The server shows a denial to the model as a failed call.
+export const GATE_PREFIX = "TRIPWIRE ("
+const GATE_NOTE =
+  " This denial is a gate, not a failed call: nothing ran. The rule against repeating a call applies to calls that returned an error, not to this one."
+
+function withGateNote(decision: Decision): Decision {
+  return decision.effect === "deny" && decision.tripwire !== "Error" ? { ...decision, message: decision.message + GATE_NOTE } : decision
+}
+
+function decideWithGates(state: SessionState, call: Call, options: Options): Decision {
   if (call.tool.startsWith("tripwire_")) return { effect: "allow" }
   const key = callKey(call.tool, call.input)
   const failed = state.errored[key]
@@ -494,6 +503,10 @@ export function decide(state: SessionState, call: Call, options: Options = DEFAU
   return { effect: "allow" }
 }
 
+export function decide(state: SessionState, call: Call, options: Options = DEFAULT_OPTIONS): Decision {
+  return withGateNote(decideWithGates(state, call, options))
+}
+
 export function onAfter(state: SessionState, ev: AfterEvent, options: Options = DEFAULT_OPTIONS): AfterAction[] {
   const actions: AfterAction[] = []
   if (ev.callID) delete state.pending[ev.callID]
@@ -501,6 +514,8 @@ export function onAfter(state: SessionState, ev: AfterEvent, options: Options = 
   const key = callKey(ev.tool, ev.input)
   if (ev.status === "error") {
     const text = errorText(ev.error)
+    // A denial from this plugin comes back as a failed call. It is a gate: nothing ran, so nothing is an error here.
+    if (text.startsWith(GATE_PREFIX)) return actions
     delete state.expectations[key]
     if (options.transientErrors.some((r) => r.test(text))) return actions
     state.errored[key] = text

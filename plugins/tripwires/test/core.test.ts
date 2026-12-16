@@ -231,3 +231,22 @@ test("Critic round 2: ref options that create or move a ref and commands inside 
   for (const r of [{ output: "ok", content: [{ type: "text", text: "ok" }] }, { output: "OK" }, { output: "200" }, { output: "Success" }]) assert.equal(isSilentResult(r), true, JSON.stringify(r))
   assert.equal(isSilentResult({ output: 0 }), false)
 })
+
+test("a denial from this plugin is a gate, not a failed call: nothing is recorded, no error entry is written, and the same call passes next", () => {
+  const s = emptyState()
+  const call = { tool: "glob", action: "glob", input: { pattern: "*.md" } }
+  const first = decide(s, call)
+  if (first.effect !== "deny") assert.fail("expected the first call to be denied")
+  assert.match(first.message, /not a failed call/)
+  assert.match(first.message, /TRIPWIRE \(first contact\)/)
+  const actions = onAfter(s, { ...call, status: "error", error: { message: first.message } })
+  assert.deepEqual(actions, [])
+  assert.deepEqual(s.errored, {})
+  assert.deepEqual(decide(s, call), { effect: "allow" })
+  // A real error is still recorded, and the Error denial carries no gate note.
+  const other = { tool: "glob", action: "glob", input: { pattern: "*.txt" } }
+  const recorded = onAfter(s, { ...other, status: "error", error: { message: "Path is outside the project" } })
+  assert.equal(recorded[0]?.type, "instruct")
+  const again = decide(s, other)
+  if (again.effect === "deny") assert.equal(again.message.includes("not a failed call"), false)
+})
