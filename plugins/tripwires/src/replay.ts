@@ -104,7 +104,10 @@ export function replay(sessionID: string, parts: TurnPart[]): Report {
   const fires: Fire[] = []
   const add = (tripwire: string, index: number, sentence: string, evidence: string) => {
     const p = parts[index]
-    fires.push({ id: `${sessionID}:${index}:${tripwire}`.replace(/\s+/g, "_"), tripwire, role: p.role, part: index, sentence, evidence })
+    // One id per fire: two violations in one part and one tripwire differ by their serial number.
+    const base = `${sessionID}:${index}:${tripwire}`.replace(/\s+/g, "_")
+    const serial = fires.filter((f) => f.id.startsWith(base + ":")).length
+    fires.push({ id: base + ":" + serial, tripwire, role: p.role, part: index, sentence, evidence })
   }
   for (const v of verifyTurn(parts)) add(v.tripwire, v.part, v.sentence, "searches before: " + v.searchesBefore + ", kinds: " + v.kindsBefore)
 
@@ -180,24 +183,28 @@ function format(report: Report): string {
   return lines.join("\n")
 }
 
-function parse(args: string[]) {
-  const out: Record<string, string | boolean> = {}
+export function parse(args: string[]): { flags: Record<string, string | true>; positional: string[] } {
+  const flags: Record<string, string | true> = {}
   const positional: string[] = []
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--json") out.json = true
-    else if (args[i] === "--out" || args[i] === "--labels" || args[i] === "--score") out[args[i].slice(2)] = args[++i]
-    else positional.push(args[i])
+    const a = args[i]
+    if (a === "--json") flags.json = true
+    else if (a === "--out" || a === "--labels") flags[a.slice(2)] = args[++i]
+    else if (a === "--score") flags.score = args[++i]
+    else positional.push(a)
   }
-  return { flags: out, positional }
+  return { flags, positional }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { flags, positional } = parse(process.argv.slice(2))
   const redacted = (f: Fire) => ({ ...f, sentence: f.sentence.replace(/[A-Za-z0-9_-]{28,}/g, "<redacted>") })
   try {
-    if (typeof flags.score === "string") {
+    // Usage: --score <fires.jsonl> <labels.jsonl>, or --score <fires.jsonl> --labels <labels.jsonl>.
+    const labelsPath = typeof flags.labels === "string" ? flags.labels : positional[0]
+    if (typeof flags.score === "string" && labelsPath) {
       const fires = readFileSync(flags.score, "utf8").split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l) as Fire)
-      const labels = readFileSync(String(flags.labels), "utf8").split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l) as { id?: string; verdict?: "true" | "false"; misses?: number })
+      const labels = readFileSync(labelsPath, "utf8").split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l) as { id?: string; verdict?: "true" | "false"; misses?: number })
       const misses = labels.filter((l) => typeof l.misses === "number").reduce((sum, l) => sum + (l.misses ?? 0), 0)
       console.log(JSON.stringify(score(fires, labels.filter((l): l is { id: string; verdict: "true" | "false" } => l.verdict === "true" || l.verdict === "false"), misses), null, 2))
     } else {

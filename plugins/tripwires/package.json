@@ -12,7 +12,7 @@
     "test"
   ],
   "scripts": {
-    "test": "node --test test/core.test.ts test/replay.test.ts",
+    "test": "node --test test/core.test.ts test/binding.test.ts test/replay.test.ts",
     "replay": "node src/replay.ts"
   },
   "peerDependencies": {

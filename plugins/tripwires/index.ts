@@ -1,11 +1,11 @@
-// OpenCode V2 server plugin: binds the pure tripwire logic (./src/core.ts) to the server hooks.
+// OpenCode V2 server plugin: binds the tripwire logic (./src/core.ts) to the server hooks.
 // Status: DRAFT for agent ort-steward. Nothing loads it from this tree; installing it is the Owner's act
-// (docs/tripwires.md, section 4). Every ctx method called here occurs in the 2.5.1 server executable
-// (docs/tripwires.md, section 2). Field names the server did not show are marked "unverified" in the docs.
+// (docs/tripwires.md, section 5). Every ctx method called here occurs in the 2.5.1 server executable
+// (docs/tripwires.md, section 3). Field names the server did not show are listed as unverified there.
 
 import { Plugin } from "@opencode/plugin"
+import { partsFromContext, readOptions, type PluginOptions } from "./src/binding.ts"
 import {
-  DEFAULT_OPTIONS,
   decide,
   emptyState,
   fileExpectation,
@@ -19,11 +19,8 @@ import {
   type AfterAction,
   type AfterEvent,
   type Call,
-  type ExpectAssert,
   type MasteryEntry,
-  type Options,
   type SessionState,
-  type TurnPart,
 } from "./src/core.ts"
 
 interface Ctx {
@@ -76,31 +73,26 @@ interface ResultEvent extends AfterEvent {
 const RULES =
   "Tripwire rules for this session (plugin epistegrity.tripwires). " +
   "Before a call to a tool you have not used here, write the expected effect, then search memory, docs, community, the tool list and the source, in that order. " +
-  "Before a call that changes anything, file its expected effect with the tripwire_expect tool: tool, input, expect (the state if the call works), reversibility (reversible, irreversible or unknown), dryRun (the dry run or the reversible equivalent you ran, when reversibility is not reversible). " +
+  "Before a call that changes anything, file its expected effect with the tripwire_expect tool: tool, input (the exact input of the coming call), expect (the state if the call works), reversibility (reversible, irreversible or unknown), dryRun (the dry run or the reversible equivalent you ran, when reversibility is not reversible). " +
   "An empty result, null, ok or a bare 200 shows nothing: read the state back by another route before you claim an effect. " +
   "After an error, read the error text and the docs or source for it, and do not repeat the same call with the same input. " +
   "Before you write that a tool or a capability can't be used, is not available or does not exist, search the deferred tools, the registry and the docs with two more phrasings. " +
   "A sentence such as let me check, I checked or done needs a tool call next to it or an [E: record] tag in the same sentence."
 
-function readOptions(raw: Record<string, unknown> | undefined): Options & { correctionsPerPrompt: number } {
-  const source = raw ?? {}
-  return {
-    ...DEFAULT_OPTIONS,
-    expectWrites: source.expectWrites !== false,
-    firstContact: source.firstContact !== false,
-    correctionsPerPrompt: typeof source.correctionsPerPrompt === "number" ? source.correctionsPerPrompt : 1,
-  }
-}
-
 export default Plugin.define({
   id: "epistegrity.tripwires",
   setup(rawCtx) {
     const ctx = rawCtx as unknown as Ctx
-    const options = readOptions(ctx.options)
+    const options: PluginOptions = readOptions(ctx.options)
     const cache = new Map<string, SessionState>()
     const corrections = new Map<string, number>()
     const controller = new AbortController()
-    const log = (text: string, error: unknown) => console.error("[epistegrity.tripwires] " + text + ": " + (error instanceof Error ? error.message : String(error)))
+
+    // One JSON line per event, with the session id, so a reader can follow one session in the log.
+    const log = (level: "error" | "info", event: string, sessionID: string | undefined, detail: Record<string, unknown> = {}) => {
+      console[level](JSON.stringify({ level, plugin: "epistegrity.tripwires", event, sessionID, ...detail }))
+    }
+    const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
     async function state(sessionID: string): Promise<SessionState> {
       let s = cache.get(sessionID)
@@ -132,27 +124,7 @@ export default Plugin.define({
       }
     }
 
-    // Turn the transcript the server returns into the part list the text checks read.
-    function partsFromContext(messages: unknown): TurnPart[] {
-      const list = Array.isArray(messages) ? messages : []
-      const parts: TurnPart[] = []
-      for (const raw of list) {
-        const m = (raw ?? {}) as { id?: string; role?: string; type?: string; info?: { id?: string; role?: string }; parts?: unknown[]; content?: unknown[] }
-        const role = m.role ?? m.info?.role ?? m.type ?? "assistant"
-        const message = m.info?.id ?? m.id ?? String(parts.length)
-        const items = Array.isArray(m.parts) ? m.parts : Array.isArray(m.content) ? m.content : []
-        items.forEach((item, ordinal) => {
-          const p = (item ?? {}) as { type?: string; text?: unknown; tool?: string; name?: string; input?: unknown; state?: { input?: unknown; status?: string; output?: unknown; content?: unknown } }
-          if (p.type === "text" && typeof p.text === "string") parts.push({ kind: "text", role, message, ordinal, text: p.text })
-          if (p.type === "tool") {
-            const st = p.state ?? {}
-            parts.push({ kind: "tool", role, message, ordinal, tool: String(p.tool ?? p.name ?? ""), input: p.input ?? st.input, status: st.status, output: st.output ?? st.content })
-          }
-        })
-      }
-      return parts
-    }
-
+    // Runs when a turn ends. A correction is posted at most correctionsPerPrompt times per prompt.
     async function verify(sessionID: string): Promise<void> {
       const parts = partsFromContext(await ctx.session.context({ sessionID }))
       const violations = verifyTurn(parts).filter((v) => v.role !== "user")
@@ -170,13 +142,13 @@ export default Plugin.define({
       })
     }
 
-    // Tool: file an expected effect before a call that changes anything.
+    // Tool: file the expected effect of a call before the call. Every field is checked in fileExpectation.
     void ctx.tool.transform((editor) => {
       editor.add({
         name: "tripwire_expect",
         description:
           "File the expected effect of a call before you make it. Required before any call that changes anything. " +
-          "Fields: tool (the tool name), input (the exact input of the coming call; leave out to cover any input of that tool), " +
+          "Fields: tool (the tool name), input (the exact input of the coming call; required), " +
           "expect (one sentence: the state if the call works), reversibility (reversible, irreversible or unknown), " +
           "dryRun (the dry run or the reversible equivalent you ran; required unless reversibility is reversible), " +
           "assert (optional machine check: {contains: text}, {matches: regex} or {jsonEquals: value}).",
@@ -190,29 +162,29 @@ export default Plugin.define({
             dryRun: { type: "string" },
             assert: { type: "object" },
           },
-          required: ["tool", "expect"],
+          required: ["tool", "input", "expect"],
           additionalProperties: false,
         },
         execute: async (rawInput, context) => {
-          const input = (rawInput ?? {}) as { tool: string; input?: unknown; expect: string; reversibility?: string; dryRun?: string; assert?: ExpectAssert }
           const sessionID = context.sessionID ?? ""
           try {
             const s = await state(sessionID)
-            const filed = fileExpectation(s, input)
+            const filed = fileExpectation(s, rawInput as { tool?: unknown; input?: unknown; expect?: unknown; reversibility?: unknown; dryRun?: unknown; assert?: unknown } | undefined)
             await save(sessionID)
             return {
               content: filed.ok
-                ? "Expected effect is on file for " + preview(input.tool, 60) + ". You can make the call now."
-                : "Not filed. " + filed.message,
+                ? "Expected effect is on file for " + preview(String(rawInput && typeof rawInput === "object" ? (rawInput as { tool?: unknown }).tool : ""), 60) + ". You can make the call now."
+                : filed.message,
             }
           } catch (error) {
-            log("tripwire_expect failed", error)
-            return { content: "Not filed: the tripwire plugin failed. Error: " + (error instanceof Error ? error.message : String(error)) }
+            log("error", "tripwire_expect.failed", sessionID, { message: messageOf(error) })
+            return { content: "Not filed: the tripwire plugin failed. Error: " + messageOf(error) }
           }
         },
       })
     })
 
+    // Records the call under its call id before it runs.
     void ctx.tool.hook("execute.before", async (raw) => {
       const event = raw as BeforeEvent
       try {
@@ -220,10 +192,11 @@ export default Plugin.define({
         onBefore(s, { tool: event.tool, input: event.input }, event.id)
         await save(event.sessionID)
       } catch (error) {
-        log("execute.before failed", error)
+        log("error", "execute.before.failed", event.sessionID, { message: messageOf(error) })
       }
     })
 
+    // Denies a call that breaks a before-the-call rule. The denial text reaches the model.
     void ctx.permission.hook("evaluate", async (raw) => {
       const event = raw as EvaluateEvent
       try {
@@ -239,10 +212,11 @@ export default Plugin.define({
         }
         await save(event.sessionID)
       } catch (error) {
-        log("evaluate failed; the call is not blocked by this plugin", error)
+        log("error", "evaluate.failed", event.sessionID, { message: messageOf(error), note: "the call is not blocked by this plugin" })
       }
     })
 
+    // Applies the after-the-call rules: error, silent result, mismatch, mastery.
     void ctx.tool.hook("execute.after", async (raw) => {
       const event = raw as ResultEvent
       try {
@@ -251,10 +225,11 @@ export default Plugin.define({
         for (const action of actions) await apply(event.sessionID, action, event)
         await save(event.sessionID)
       } catch (error) {
-        log("execute.after failed", error)
+        log("error", "execute.after.failed", event.sessionID, { message: messageOf(error) })
       }
     })
 
+    // A prompt that states a missing tool or capability as verified gets an entry that marks it as a claim to test.
     void ctx.session.hook("prompt", async (raw) => {
       const event = raw as { sessionID?: string; prompt?: { text?: string } }
       const sessionID = event.sessionID ?? ""
@@ -273,15 +248,17 @@ export default Plugin.define({
           })
         }
       } catch (error) {
-        log("prompt hook failed", error)
+        log("error", "prompt.failed", sessionID, { message: messageOf(error) })
       }
     })
 
+    // The rules travel with every model request of the session.
     void ctx.session.hook("context", (raw) => {
       const event = raw as { system?: { type: string; text: string }[] }
       if (Array.isArray(event.system)) event.system.push({ type: "text", text: RULES })
     })
 
+    // The text checks run when a turn ends: unbacked action claim, negative claim.
     void (async () => {
       try {
         for await (const event of ctx.event.subscribe({ types: ["session.idle"], signal: controller.signal })) {
@@ -290,15 +267,15 @@ export default Plugin.define({
           try {
             await verify(sessionID)
           } catch (error) {
-            log("verify failed for " + sessionID, error)
+            log("error", "verify.failed", sessionID, { message: messageOf(error) })
           }
         }
       } catch (error) {
-        if (!(error instanceof Error && error.name === "AbortError")) log("event stream ended", error)
+        if (!(error instanceof Error && error.name === "AbortError")) log("error", "event_stream.ended", undefined, { message: messageOf(error) })
       }
     })()
 
-    console.log("[epistegrity.tripwires] loaded in OpenCode " + (ctx.app.version ?? "?") + "; expected-effect gate " + (options.expectWrites ? "on" : "off") + ", first contact " + (options.firstContact ? "on" : "off"))
+    log("info", "loaded", undefined, { version: ctx.app.version ?? null, expectWrites: options.expectWrites, firstContact: options.firstContact })
     return () => controller.abort()
   },
 })

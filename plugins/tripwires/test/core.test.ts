@@ -12,6 +12,7 @@ import {
   isReadOnlyShell,
   isSilentResult,
   onAfter,
+  onBefore,
   searchKind,
   splitSegments,
   verifyTurn,
@@ -161,4 +162,37 @@ test("negative claim: the Dec 11 wording fires with fewer than three searches in
   ]
   assert.equal(verifyTurn(enough).length, 0)
   assert.equal(verifyTurn([text("user", "u1", 0, brief)]).length, 1)
+})
+
+test("round 1 repairs: a revised expectation ends a mismatch hold; write verbs in tool names gate; ref-creating and file-writing forms are writes; bare statuses are silent; input is validated", () => {
+  // A revised expectation is the agent's revised model, so the next write is no longer held.
+  const s = emptyState()
+  const w = { tool: "shell", action: "shell", input: { command: "git commit -m x" } }
+  fileExpectation(s, { tool: "shell", input: w.input, expect: "the log shows one new commit", reversibility: "reversible", assert: { contains: "1 file changed" } })
+  onAfter(s, { ...w, status: "completed", result: { output: "nothing to commit" } })
+  assert.equal(decide(s, { tool: "write", action: "edit", input: { path: "b" } }).tripwire, "Mismatch")
+  fileExpectation(s, { tool: "write", input: { path: "b" }, expect: "file b exists with the revised content", reversibility: "reversible" })
+  assert.notEqual(decide(s, { tool: "write", action: "edit", input: { path: "b" } }).tripwire, "Mismatch")
+  // A write verb anywhere in a tool name makes the call a write.
+  assert.equal(classify({ tool: "mcp__db__update_row", action: "mcp__db__update_row", input: {} }), "write")
+  assert.equal(classify({ tool: "mcp__db__save_note", action: "mcp__db__save_note", input: {} }), "write")
+  assert.equal(classify({ tool: "mcp__db__get_row", action: "mcp__db__get_row", input: {} }), "search")
+  assert.equal(classify({ tool: "session_set_model", action: "session_set_model", input: {} }), "write")
+  // Forms that create a ref, write a file, prune refs, or hide a command in parentheses are not read-only.
+  for (const c of ["git branch new-feature", "git diff --output=patch.txt", "git remote prune origin", "Get-ChildItem (robocopy C:\\a C:\\b /MIR)", "Get-Date; cd (python deploy.py)"]) {
+    assert.equal(isReadOnlyShell(c), false, c)
+  }
+  assert.equal(isReadOnlyShell("git branch --show-current"), true)
+  assert.equal(isReadOnlyShell("Get-ChildItem (Join-Path C:\\a b) | Where-Object { $_.Name -match '(x)' }"), true)
+  // Whitespace-only output and a bare status inside the output are silent.
+  for (const r of [{ output: "   " }, { output: { status: 200 } }, { output: { status: "ok" } }]) assert.equal(isSilentResult(r), true, JSON.stringify(r))
+  // The exact input is required, and every field is checked before use.
+  const t = emptyState()
+  assert.equal(fileExpectation(t, { tool: "shell", expect: "the remote main holds the commit" }).ok, false)
+  assert.equal(fileExpectation(t, { tool: "", input: { command: "git push --force" }, expect: "the remote main is rewritten" }).ok, false)
+  assert.equal(fileExpectation(t, { tool: "shell", input: { command: "git push --force" }, expect: "the remote main is rewritten", assert: { contains: 1 } }).ok, false)
+  assert.deepEqual(Object.keys(t.expectations), [])
+  // The pending call is recorded under its call id.
+  onBefore(t, { tool: "read", input: { path: "a" } }, "call-1")
+  assert.deepEqual(t.pending["call-1"], { tool: "read", input: { path: "a" } })
 })

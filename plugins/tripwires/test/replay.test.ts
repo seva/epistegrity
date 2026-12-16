@@ -2,7 +2,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { existsSync } from "node:fs"
-import { defaultDb, loadSession, replay, score, type TurnPart } from "../src/replay.ts"
+import { defaultDb, loadSession, parse, replay, score, type TurnPart } from "../src/replay.ts"
 
 function text(role: string, message: string, ordinal: number, body: string): TurnPart {
   return { kind: "text", role, message, ordinal, text: body }
@@ -10,6 +10,12 @@ function text(role: string, message: string, ordinal: number, body: string): Tur
 function call(message: string, ordinal: number, tool: string, input: unknown, status = "completed", output: unknown = "row: 1"): TurnPart {
   return { kind: "tool", role: "assistant", message, ordinal, tool, input, status, output }
 }
+
+test("parse: --score takes the fires file and the labels file is the next positional argument", () => {
+  assert.deepEqual(parse(["--score", "f.jsonl", "l.jsonl"]), { flags: { score: "f.jsonl" }, positional: ["l.jsonl"] })
+  assert.deepEqual(parse(["--score", "f.jsonl", "--labels", "l.jsonl"]), { flags: { score: "f.jsonl", labels: "l.jsonl" }, positional: [] })
+  assert.deepEqual(parse(["ses_1", "--out", "x.jsonl", "--json"]), { flags: { out: "x.jsonl", json: true }, positional: ["ses_1"] })
+})
 
 test("replay: synthetic transcript fires on a repeated failed call, a silent result followed by a write, and an irreversible command", () => {
   const parts = [
@@ -43,4 +49,5 @@ test("replay seed: the Dec 11 Ichnos brief fires the negative-claim tripwire", {
   assert.equal(hit.length, 1)
   assert.match(hit[0].evidence, /searches before: 0/)
   assert.ok(r.calls > 5)
+  assert.equal(new Set(r.fires.map((f) => f.id)).size, r.fires.length)
 })
