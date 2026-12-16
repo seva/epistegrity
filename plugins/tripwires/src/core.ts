@@ -204,6 +204,9 @@ function braceGroups(text: string): string[] {
 // Options that make "git branch" and "git tag" reads. Any other token after them is a name, so the call creates a ref.
 const READ_REF_OPTIONS = new Set(["-a", "-r", "-v", "-vv", "-l", "-la", "-rr", "--list", "--all", "--remotes", "--verbose", "--show-current", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "--column"])
 
+// Methods that a script block may call on an object and stay read-only.
+const READ_METHODS = /^(?:toString|trim|trimStart|trimEnd|startsWith|endsWith|contains|toLowerCase|toUpperCase|split|substring|indexOf|lastIndexOf|padStart|replace|join|keys|values|entries)$/i
+
 function segmentReadOnly(segment: string): boolean {
   const s = segment.trim().replace(/^\(+\s*/, "").replace(/^\s*\$env:\w+\s*=\s*\S+\s*/, "")
   if (s === "") return true
@@ -213,6 +216,9 @@ function segmentReadOnly(segment: string): boolean {
   // A command word inside a script block must be a read command. A word that starts an expression is not a command.
   for (const block of braceGroups(s)) {
     for (const piece of splitSegments(block)) {
+      // A method call on an object in a script block must be a read method: $_.Delete() changes state.
+      const method = /\.\s*([A-Za-z_]\w*)\s*\(/.exec(piece)?.[1]
+      if (method && !READ_METHODS.test(method)) return false
       const word = /^\s*[^\s|;]+/.exec(piece)?.[0].trim()
       if (!word || /^[$(\-'"@{]/.test(word)) continue
       if (!READ_HEAD.test(word + " ")) return false
