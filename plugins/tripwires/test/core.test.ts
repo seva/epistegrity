@@ -218,3 +218,15 @@ test("logic that the server binding uses: a verified claim in a prompt, the noti
   assert.deepEqual(unknown.call, { tool: "shell", action: "shell" })
   assert.equal(unknown.rules.expectWrites, false)
 })
+
+test("Critic round 2: ref options that create or move a ref and commands inside script blocks are writes; a bare word as the output string is silent", () => {
+  for (const c of ["git branch -c feature2", "git branch -f feature", "git tag -l v1*", "Get-ChildItem | Where-Object { robocopy $_.FullName C:\\dst }"]) {
+    assert.equal(isReadOnlyShell(c), false, c)
+  }
+  assert.equal(isReadOnlyShell("git branch -a"), true)
+  assert.equal(isReadOnlyShell("git tag -l"), true)
+  assert.equal(isReadOnlyShell("Get-ChildItem | Where-Object { $_.Name -match 'x' } | Sort-Object Length | Select-Object Name,Length"), true)
+  assert.equal(isReadOnlyShell("Get-ChildItem | Where-Object { (Get-Item $_.FullName).Length -gt 5 }"), true)
+  for (const r of [{ output: "ok", content: [{ type: "text", text: "ok" }] }, { output: "OK" }, { output: "200" }, { output: "Success" }]) assert.equal(isSilentResult(r), true, JSON.stringify(r))
+  assert.equal(isSilentResult({ output: 0 }), false)
+})

@@ -123,7 +123,7 @@ const REDIRECT = />>|[^&>]>[^&>]|<</
 const SCRIPT_BLOCK =
   /foreach-object|\biex\b|invoke-expression|\{\s*\$_(?:\w+\s*)?=|\[scriptblock\]|\bcall\b|&\s*\(?(\$|\w+\.ps1|\w+\.cmd|\w+\.exe)/i
 const READ_HEAD =
-  /^(?:cd|ls|ll|dir|cat|type|head|tail|wc|grep|egrep|rg|findstr|select-string|get-content|gc|get-childitem|gci|get-item|gi|get-process|ps|get-service|get-ciminstance|get-scheduledtask|get-scheduledtaskinfo|schtasks (?:\/|-)query|get-date|get-command|get-nettcpconnection|netstat|tasklist|ipconfig|systeminfo|join-path|split-path|get-random|test-path|echo|write-output|whoami|pwd|hostname|sort-object|where-object|select-object|format-table|format-list|format-wide|out-string|out-null|measure-object|group-object|git status|git log|git diff|git show|git rev-parse|git describe|git branch|git remote|git ls-files|git blame|node --version|python --version|py --version|uname|printenv)\b/i
+  /^(?:cd|ls|ll|dir|cat|type|head|tail|wc|grep|egrep|rg|findstr|select-string|get-content|gc|get-childitem|gci|get-item|gi|get-process|ps|get-service|get-ciminstance|get-scheduledtask|get-scheduledtaskinfo|schtasks (?:\/|-)query|get-date|get-command|get-nettcpconnection|netstat|tasklist|ipconfig|systeminfo|join-path|split-path|get-random|test-path|echo|write-output|whoami|pwd|hostname|sort-object|where-object|select-object|format-table|format-list|format-wide|out-string|out-null|measure-object|group-object|git status|git log|git diff|git show|git rev-parse|git describe|git branch|git tag|git remote|git ls-files|git blame|node --version|python --version|py --version|uname|printenv)\b/i
 
 export function splitSegments(command: string): string[] {
   const out: string[] = []
@@ -177,15 +177,52 @@ function parenGroups(text: string): string[] {
   return out
 }
 
+// Contents of each brace group that is not inside quotes, nested groups included.
+function braceGroups(text: string): string[] {
+  const out: string[] = []
+  let depth = 0
+  let start = 0
+  let quote: string | null = null
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quote) {
+      if (c === quote) quote = null
+      continue
+    }
+    if (c === "'" || c === '"') quote = c
+    else if (c === "{") {
+      if (depth === 0) start = i + 1
+      depth++
+    } else if (c === "}" && depth > 0) {
+      depth--
+      if (depth === 0) out.push(text.slice(start, i))
+    }
+  }
+  return out
+}
+
+// Options that make "git branch" and "git tag" reads. Any other token after them is a name, so the call creates a ref.
+const READ_REF_OPTIONS = new Set(["-a", "-r", "-v", "-vv", "-l", "-la", "-rr", "--list", "--all", "--remotes", "--verbose", "--show-current", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "--column"])
+
 function segmentReadOnly(segment: string): boolean {
   const s = segment.trim().replace(/^\(+\s*/, "").replace(/^\s*\$env:\w+\s*=\s*\S+\s*/, "")
   if (s === "") return true
   if (!READ_HEAD.test(s) || WRITE_WORDS.test(s) || REDIRECT.test(s) || SCRIPT_BLOCK.test(s)) return false
   // A command inside parentheses in a read-only segment must itself be read-only.
   for (const inner of parenGroups(s)) if (inner.trim() !== "" && !segmentReadOnly(inner)) return false
-  // "git branch NAME" and "git tag NAME" create a ref. Only the argument-less and option forms are reads.
-  const ref = /^(?:git branch|git tag)\s*(\S*)/.exec(s)
-  if (ref && ref[1] && !ref[1].startsWith("-")) return false
+  // A command word inside a script block must be a read command. A word that starts an expression is not a command.
+  for (const block of braceGroups(s)) {
+    for (const piece of splitSegments(block)) {
+      const word = /^\s*[^\s|;]+/.exec(piece)?.[0].trim()
+      if (!word || /^[$(\-'"@{]/.test(word)) continue
+      if (!READ_HEAD.test(word + " ")) return false
+    }
+  }
+  const ref = /^(?:git branch|git tag)\b(.*)$/.exec(s)
+  if (ref) {
+    const tokens = ref[1].trim().split(/\s+/).filter(Boolean)
+    if (!tokens.every((t) => READ_REF_OPTIONS.has(t))) return false
+  }
   return true
 }
 
@@ -270,7 +307,7 @@ export function isSilentResult(result: unknown): boolean {
   if (typeof result === "string") return isBareStatus(result)
   if (typeof result !== "object") return result === true
   const r = result as { output?: unknown; content?: unknown }
-  return (isEmptyValue(r.output) || isBareStatus(stableStringify(r.output))) && textsOf(r.content).every(isBareStatus)
+  return (isEmptyValue(r.output) || isBareStatus(typeof r.output === "string" ? r.output : stableStringify(r.output))) && textsOf(r.content).every(isBareStatus)
 }
 
 // ---------- expectations ----------
