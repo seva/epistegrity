@@ -14,15 +14,21 @@ export function readOptions(raw: Record<string, unknown> | undefined): PluginOpt
 }
 
 // Turns the transcript the server returns into the part list the text checks read.
+// The server returns an object with one key, `data`, that holds the messages. An array is accepted as well.
 // Accepts a message with its id and role at the top, or inside an `info` block; parts in `parts` or `content`.
 export function partsFromContext(messages: unknown): TurnPart[] {
-  const list = Array.isArray(messages) ? messages : []
+  const envelope = messages as { data?: unknown } | undefined
+  const list: unknown[] = Array.isArray(messages) ? messages : Array.isArray(envelope?.data) ? envelope.data : []
   const parts: TurnPart[] = []
   for (const raw of list) {
-    const m = (raw ?? {}) as { id?: string; role?: string; type?: string; info?: { id?: string; role?: string }; parts?: unknown[]; content?: unknown[] }
+    const m = (raw ?? {}) as { id?: string; role?: string; type?: string; text?: unknown; info?: { id?: string; role?: string }; parts?: unknown[]; content?: unknown[] }
     const role = m.role ?? m.info?.role ?? m.type ?? "assistant"
+    // Only user and assistant text is read. System and idle messages are not claims by the agent.
+    if (role !== "user" && role !== "assistant") continue
     const message = m.info?.id ?? m.id ?? String(parts.length)
     const items = Array.isArray(m.parts) ? m.parts : Array.isArray(m.content) ? m.content : []
+    // A user message carries its text at the top level and no parts array.
+    if (items.length === 0 && typeof m.text === "string") parts.push({ kind: "text", role, message, ordinal: 0, text: m.text })
     items.forEach((item, ordinal) => {
       const p = (item ?? {}) as {
         type?: string

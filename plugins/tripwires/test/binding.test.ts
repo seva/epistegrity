@@ -37,3 +37,29 @@ test("partsFromContext: maps parts from an info block and from a top-level role,
   assert.equal(toolPart.kind === "tool" ? [toolPart.tool, toolPart.status, toolPart.input, toolPart.output].join("|") : "", "shell|completed|[object Object]|ok")
   assert.equal(verifyTurn(parts).length, 1)
 })
+
+test("partsFromContext: reads the data envelope the server returns, with assistant parts in content and the tool name in name", () => {
+  const parts = partsFromContext({
+    data: [
+      { id: "u1", type: "user", text: "List the files.", time: { created: 1 }, files: [] },
+      { id: "a1", type: "assistant", content: [{ type: "reasoning", text: "think", native: {}, time: {} }, { type: "tool", id: "c1", name: "glob", executed: true, time: {}, state: { status: "error", input: { pattern: "*.md" }, error: { message: "denied" } } }], agent: "build", model: {}, cost: 0, finish: "stop", rawFinish: "stop", snapshot: "", time: {}, tokens: {} },
+      { id: "a2", type: "assistant", content: [{ type: "text", text: "The second call returned 3 paths. I checked it.", time: {} }], agent: "build", model: {}, cost: 0, finish: "stop", rawFinish: "stop", snapshot: "", time: {}, tokens: {} },
+      { id: "s1", type: "system", text: "note", time: {}, metadata: {}, description: "" },
+      { id: "i1", type: "idle", time: {}, outcome: "succeeded" },
+    ],
+  })
+  assert.deepEqual(
+    parts.map((p) => [p.kind, p.role, p.message, p.ordinal]),
+    [
+      ["text", "user", "u1", 0],
+      ["tool", "assistant", "a1", 1],
+      ["text", "assistant", "a2", 0],
+    ],
+  )
+  const toolPart = parts[1]
+  assert.equal(toolPart.kind === "tool" ? [toolPart.tool, toolPart.status, toolPart.input].join("|") : "", "glob|error|[object Object]")
+  const violations = verifyTurn(parts)
+  assert.equal(violations.length, 1)
+  assert.equal(violations[0].sentence, "I checked it.")
+  assert.deepEqual(partsFromContext({ data: "not a list" }), [])
+})
