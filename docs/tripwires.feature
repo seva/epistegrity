@@ -1,6 +1,7 @@
 # Agent tripwires: eight rules for agent calls, as executable examples.
 # Source: brief of 2026-12-16 from Claude's cloud thread, which states that the Owner approved this text ("Good now.").
-# The eight scenarios below are verbatim. Status: ADVISORY (unenforced).
+# The eight scenarios below are verbatim. Status: ADVISORY (unenforced); see docs/tripwires.md.
+# Executable form: plugins/tripwires/src/replay.ts replays stored transcripts against these scenarios.
 
 Feature: Agent tripwires
 
