@@ -149,3 +149,27 @@ Reading, [I]: both transcripts date from before the plugin existed, so the First
 2. One downstream instance (Ichnos, Hearth, ManaJar or Law-and-Order) runs the plugin for one full cycle, and the install test items of section 5 pass there.
 
 The Owner decides the promotion. Until then the file is advisory, and a pin bump does not carry it.
+
+## 8. Install test of 2026-12-16
+
+Owner ruling, quoted in the session of 2026-12-16: "Install and test." The plugin is installed as a project plugin of Ichnos: `C:\Users\seval\Ichnos\.opencode\plugins\tripwires\`, a copy of `plugins/tripwires/`. Nothing is installed under `C:\Users\seval\.config\opencode`. The server loaded the directory by itself at 15:24:29 UTC; no restart was run.
+
+| Test of section 5 | Result | Evidence |
+|---|---|---|
+| 1. `evaluate` runs for every call | PASS | The first `glob` call was denied with the first-contact text; the second call returned 44 matches. Session `ses_d8088629cffevEIsvXJtmF3AsU`, 15:28:05 to 15:28:08 UTC. |
+| 2. `execute.before` precedes `evaluate` | PASS | `write` was denied with "no expected effect is on file for this write". Session `ses_d808aee17ffefLYy75gwE1RDG2`, 15:25:41 UTC. |
+| 3. The `prompt` event carries `sessionID` | PASS | The answer quoted the instruction entry, fourteen words. The store holds the entry `tripwire.brief-claim` for that session, created at prompt admission. |
+| 4. `ctx.session.context` part shapes; one correction at turn end | FAIL on the final code | [E] A correction was posted and answered with "ACK" while the verifier had no location check (run of 15:33:08 UTC). [E] With the location check, the runs of 15:37:43 and 15:38:33 UTC show no correction. [I] The check rejects every session. The cause is open. |
+| 5. Tool input is validated | PASS | The server rejected the call without `input` with "input: Missing key" (15:25:39 UTC). [E] So the server checks tool arguments against the declared schema. The plugin's own checks have unit tests. |
+
+What the test showed about the server, all [E]:
+
+- A permission denial reaches the model as a tool result with an error status. A plugin that denies must not record its own denial as a failed call (commit `96a051e`).
+- A subscription with a `types` filter delivered no event in 15 seconds that included a session going idle. The same subscription without the filter delivered events. The server reports the end of a turn as `session.status` with status `idle`.
+- The event stream carries every session of the server. An instance without a location check corrected a session in another directory.
+- The server caches the modules of a plugin by file path. A changed file at a known path is not read again: three loads failed with "Export named 'isTurnEnd' not found", and the previous instance kept running. A file at a new path loads. The documentation names a service restart as the remedy; none was run.
+- The print output of a plugin does not reach the server log file.
+
+Effect outside the throwaway sessions. [E] The instance without the location check wrote a trace entry into five sessions and posted one correction into `ses_d840cf5a5ffeckjpkG9qYY4Ooa` ("What do you know", Ichnos) at about 15:37:05 UTC. The five trace entries are removed through the server's route. The correction message stays.
+
+How to remove the plugin: delete `C:\Users\seval\Ichnos\.opencode\plugins\tripwires`. [E] A deletion at 15:36:23 UTC produced no unload line in the server log. [I] A service restart, `opencode service restart`, ends every instance with certainty; it is the Owner's act, because every OpenCode client on this machine depends on that service.
